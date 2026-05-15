@@ -73,6 +73,7 @@ function cacheElements() {
     elements.settlementMoney = document.getElementById('settlement-money');
     elements.settlementCashflow = document.getElementById('settlement-cashflow');
     elements.speedButtons = document.querySelectorAll('.speed-btn');
+    elements.pauseBtn = document.getElementById('pause-btn');
 }
 
 function updateWarnings() {
@@ -164,12 +165,17 @@ function processMonthlySettlement() {
 
 function updateSpeedButtons() {
     elements.speedButtons.forEach((button) => {
-        const isPauseButton = button.dataset.pause === 'true';
         const buttonSpeed = Number(button.dataset.speed);
-        const isActive = isPauseButton ? gameState.isPaused : !gameState.isPaused && buttonSpeed === gameState.speed;
+        const isActive = !gameState.isPaused && buttonSpeed === gameState.speed;
         button.classList.toggle('active', isActive);
-        button.textContent = isPauseButton && gameState.isPaused ? 'Play' : button.dataset.pause ? 'Pause' : `${buttonSpeed}x`;
     });
+
+    if (elements.pauseBtn) {
+        const icon = elements.pauseBtn.querySelector('i');
+        if (icon) {
+            icon.setAttribute('data-lucide', gameState.isPaused ? 'play' : 'pause');
+        }
+    }
 }
 
 function render() {
@@ -186,8 +192,8 @@ function render() {
     elements.cashflowFill.classList.toggle('negative', gameState.monthlyCashflow < 0);
     elements.cashflowValue.textContent = formatSignedMoney(gameState.monthlyCashflow);
 
-    elements.timeLabel.textContent = `Age ${gameState.age} - Y${gameState.year} M${gameState.month} D${gameState.day}`;
-    elements.cashflowLabel.textContent = `Cashflow ${formatSignedMoney(gameState.monthlyCashflow)}/mo`;
+    elements.timeLabel.textContent = `Age ${gameState.age} • Y${gameState.year} M${gameState.month} D${gameState.day}`;
+    elements.cashflowLabel.textContent = formatSignedMoney(gameState.monthlyCashflow);
     elements.profileSummary.textContent = `Age ${gameState.age} | Rep ${Math.round(gameState.reputation)} | Debt ${formatMoney(gameState.debt)}`;
     elements.settlementMoney.textContent = `Income ${formatMoney(gameState.monthlyIncome)} | Expenses ${formatMoney(gameState.monthlyExpenses)} | Debt ${formatMoney(gameState.debt)}`;
     elements.settlementCashflow.textContent = formatSignedMoney(gameState.monthlyCashflow);
@@ -253,17 +259,20 @@ function setupNavigation() {
 function setupSpeedControls() {
     elements.speedButtons.forEach((button) => {
         button.addEventListener('click', () => {
-            if (button.dataset.pause === 'true') {
-                gameState.isPaused = !gameState.isPaused;
-                addEvent(gameState.isPaused ? 'Simulation paused.' : 'Simulation resumed.');
-            } else {
-                gameState.speed = Number(button.dataset.speed);
-                gameState.isPaused = false;
-                addEvent(`Speed set to ${gameState.speed}x.`);
-            }
+            gameState.speed = Number(button.dataset.speed);
+            gameState.isPaused = false;
+            addEvent(`Speed set to ${gameState.speed}x.`);
             render();
         });
     });
+
+    if (elements.pauseBtn) {
+        elements.pauseBtn.addEventListener('click', () => {
+            gameState.isPaused = !gameState.isPaused;
+            addEvent(gameState.isPaused ? 'Simulation paused.' : 'Simulation resumed.');
+            render();
+        });
+    }
 }
 
 function setupComingSoonButtons() {

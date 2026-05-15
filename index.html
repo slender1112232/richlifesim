@@ -12,15 +12,18 @@
         <div class="status-bar">
             <div class="money-display" id="balance">$1,250</div>
             <div class="time-control-panel glass-card">
-                <div>
-                    <div class="time-label" id="time-label">Age 18 - Y1 M1 D1</div>
-                    <div class="cashflow-label" id="cashflow-label">Cashflow +$250/mo</div>
+                <div class="time-info">
+                    <span class="time-label" id="time-label">Age 18 • Y1 M1 D1</span>
+                    <span class="cashflow-pill" id="cashflow-label">+$250/mo</span>
                 </div>
-                <div class="speed-controls" aria-label="Simulation speed controls">
-                    <button class="speed-btn active" type="button" data-speed="1">1x</button>
-                    <button class="speed-btn" type="button" data-speed="3">3x</button>
-                    <button class="speed-btn" type="button" data-speed="10">10x</button>
-                    <button class="speed-btn" type="button" data-pause="true">Pause</button>
+                <div class="speed-controls">
+                    <button class="speed-btn active" data-speed="1">1x</button>
+                    <button class="speed-btn" data-speed="3">3x</button>
+                    <button class="speed-btn" data-speed="10">10x</button>
+                    <div class="control-divider"></div>
+                    <button class="pause-btn" id="pause-btn" data-pause="true">
+                        <i data-lucide="pause"></i>
+                    </button>
                 </div>
             </div>
         </div>
