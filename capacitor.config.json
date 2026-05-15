@@ -1,5 +1,5 @@
 {
-  "appId": "com.richlifesim.app",
-  "appName": "Rich Life Sim",
+  "appId": "com.example.app",
+  "appName": "richlifesim",
   "webDir": "dist"
 }

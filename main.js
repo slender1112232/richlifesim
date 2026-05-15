@@ -196,6 +196,7 @@ const elements = {};
 let lastFrameTime = performance.now();
 let lastBusinessDetailRefresh = 0;
 let autoClickInterval = null;
+let lastClickerStatsRefresh = 0;
 
 function clamp(value, min, max) {
     return Math.max(min, Math.min(max, value));
@@ -1488,7 +1489,12 @@ function renderDynamicSections() {
     renderBusinessFlow();
 }
 
-function render() {
+function getActiveView() {
+    const activeViewEl = document.querySelector('.view.active');
+    return activeViewEl ? activeViewEl.id.replace('view-', '') : 'profile';
+}
+
+function renderMoneyAndClickerStats() {
     recalculateDerivedValues();
 
     const currentJob = getCurrentJob();
@@ -1525,8 +1531,7 @@ function render() {
         'items': { heroLabel: 'Shop', heroValue: 'No Bills' }
     };
 
-    const activeViewEl = document.querySelector('.view.active');
-    const activeView = activeViewEl ? activeViewEl.id.replace('view-', '') : 'profile';
+    const activeView = getActiveView();
     const info = headerInfo[activeView] || headerInfo['profile'];
 
     const activeSection = document.getElementById(`view-${activeView}`);
@@ -1543,33 +1548,53 @@ function render() {
         setText(hSubline, `+${formatMoney(totalNetPerSec)}/s`);
     }
 
+    if (elements.clickZone) {
+        const progress = Math.min(100, (gameState.cash / gameState.upgradeCost) * 100);
+        if (elements.upgradeFill) elements.upgradeFill.style.width = `${progress}%`;
+
+        const tierName = TIER_NAMES[gameState.tapLevel - 1] || "Elite";
+        setText(elements.profileRank, tierName);
+        setText(elements.statTierLevel, gameState.tapLevel);
+        setText(elements.statTapValue, formatMoney(gameState.tapValue));
+        if (elements.upgradeCostInline) elements.upgradeCostInline.textContent = formatMoney(gameState.upgradeCost);
+
+        const canUpgrade = gameState.cash >= gameState.upgradeCost;
+        if (elements.upgradeBtnText) {
+            elements.upgradeBtnText.textContent = canUpgrade ? `Upgrade - ${formatMoney(gameState.upgradeCost)}` : `Need ${formatMoney(gameState.upgradeCost)}`;
+        }
+
+        if (elements.upgradeBtn) {
+            elements.upgradeBtn.disabled = !canUpgrade;
+        }
+
+        updateAutoClickButton();
+    }
+}
+
+function updateBusinessUpgradeAvailability() {
+    if (gameState.activeBusinessPanel !== 'detail') return;
+
+    const biz = gameState.activeBusinesses.find(b => b.id === gameState.selectedBusinessId);
+    if (!biz || biz.stage >= 10) return;
+
+    const stages = getShopStages(biz.shopTypeId);
+    const nextStage = stages[biz.stage];
+    if (!nextStage) return;
+
+    const upgradeCost = Math.round(biz.openingCost * nextStage.costMult);
+    const upgradeButton = elements.miniMartPanel ? elements.miniMartPanel.querySelector('[data-action="upgradeMiniMart"]') : null;
+    if (upgradeButton) {
+        upgradeButton.disabled = gameState.cash < upgradeCost;
+        upgradeButton.style.background = gameState.cash >= upgradeCost ? 'var(--text-primary)' : '#cbd5e1';
+    }
+}
+
+function render() {
+    renderMoneyAndClickerStats();
+
     if (gameState.needsUIRender) {
 
         renderDynamicSections();
-
-        if (elements.clickZone) {
-            const progress = Math.min(100, (gameState.cash / gameState.upgradeCost) * 100);
-            if (elements.upgradeFill) elements.upgradeFill.style.width = `${progress}%`;
-
-            const tierName = TIER_NAMES[gameState.tapLevel - 1] || "Elite";
-
-            // Update new profile elements
-            setText(elements.profileRank, tierName);
-            setText(elements.statTierLevel, gameState.tapLevel);
-            setText(elements.statTapValue, formatMoney(gameState.tapValue));
-            if (elements.upgradeCostInline) elements.upgradeCostInline.textContent = formatMoney(gameState.upgradeCost);
-
-            if (elements.upgradeBtnText) {
-                const canUpgrade = gameState.cash >= gameState.upgradeCost;
-                elements.upgradeBtnText.textContent = canUpgrade ? `Upgrade - ${formatMoney(gameState.upgradeCost)}` : `Need ${formatMoney(gameState.upgradeCost)}`;
-            }
-
-            if (elements.upgradeBtn) {
-                elements.upgradeBtn.disabled = gameState.cash < gameState.upgradeCost;
-            }
-
-            updateAutoClickButton();
-        }
 
         if (window.lucide) {
             window.lucide.createIcons();
@@ -1664,7 +1689,8 @@ function setupNavigation() {
 }
 
 
-function applyClickEarnings(event) {
+function applyClickEarnings(event, options = {}) {
+    const { isAuto = false } = options;
     const amount = gameState.tapValue;
     gameState.cash += amount;
 
@@ -1672,8 +1698,12 @@ function applyClickEarnings(event) {
         createFloatingText(event.clientX, event.clientY, `+${formatMoney(amount)}`);
     }
 
-    gameState.needsUIRender = true;
-    render();
+    const now = performance.now();
+    if (!isAuto || now - lastClickerStatsRefresh >= 250) {
+        lastClickerStatsRefresh = now;
+        renderMoneyAndClickerStats();
+        updateBusinessUpgradeAvailability();
+    }
 }
 
 function updateAutoClickButton() {
@@ -1702,7 +1732,7 @@ function toggleAutoClick() {
     gameState.isAutoClicking = true;
     updateAutoClickButton();
     autoClickInterval = setInterval(() => {
-        applyClickEarnings();
+        applyClickEarnings(null, { isAuto: true });
     }, 100);
 }
 
