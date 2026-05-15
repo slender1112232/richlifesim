@@ -3,6 +3,16 @@ const DAYS_PER_MONTH = 30;
 const MONTHS_PER_YEAR = 12;
 const MAX_LOG_ENTRIES = 8;
 
+const TIER_NAMES = [
+    "Side Hustle",
+    "Gig Worker",
+    "Professional",
+    "Entrepreneur",
+    "Business Titan",
+    "World Tycoon",
+    "Economic Powerhouse"
+];
+
 const JOBS = [
     {
         id: 'part_time_worker',
@@ -77,11 +87,14 @@ const gameState = {
     cash: 15000,
     debt: 0,
     monthlyIncome: 900,
-    monthlyExpenses: 650,
-    monthlyCashflow: 250,
+    monthlyExpenses: 0,
+    monthlyCashflow: 0,
     isPaused: false,
     speed: 1,
     dayAccumulator: 0,
+    tapLevel: 1,
+    tapValue: 10,
+    upgradeCost: 2000,
     eventLog: [],
     warnings: []
 };
@@ -210,7 +223,7 @@ function getPortfolioValue() {
 }
 
 function getItemMonthlyCost() {
-    return getOwnedItems().reduce((total, item) => total + item.monthlyCost, 0);
+    return 0;
 }
 
 function getBusinessTotals() {
@@ -244,7 +257,7 @@ function recalculateDerivedValues() {
     gameState.businessProfit = businessTotals.profit;
     gameState.passiveIncome = calculatePassiveIncome();
     gameState.monthlyIncome = Math.round(jobIncome + gameState.passiveIncome);
-    gameState.monthlyExpenses = Math.round(400 + itemExpenses + Math.max(0, businessTotals.burn - businessTotals.revenue));
+    gameState.monthlyExpenses = Math.round(itemExpenses + Math.max(0, businessTotals.burn - businessTotals.revenue));
     gameState.netWorth = Math.round(gameState.cash + getPortfolioValue() - gameState.debt);
     gameState.monthlyCashflow = gameState.monthlyIncome - gameState.monthlyExpenses - (gameState.debt > 0 ? Math.ceil(gameState.debt * 0.03) : 0);
     gameState.retirementProgress = clamp((gameState.passiveIncome / Math.max(gameState.monthlyExpenses * 1.2, 1)) * 100, 0, 100);
@@ -297,23 +310,32 @@ function addEvent(message) {
     });
     gameState.eventLog = gameState.eventLog.slice(0, MAX_LOG_ENTRIES);
 }
-
 function cacheElements() {
     elements.balance = document.getElementById('balance');
     elements.appContainer = document.querySelector('.app-container');
+    elements.cashflowLabel = document.getElementById('cashflow-label');
+    elements.earningsRate = document.getElementById('earnings-rate');
+    elements.portfolioValue = document.getElementById('portfolio-value');
+    elements.totalExpenses = document.getElementById('total-expenses');
     elements.businessProfit = document.getElementById('business-profit');
+    elements.earningsSub = document.getElementById('earnings-sub');
+    elements.investingSub = document.getElementById('investing-sub');
+    elements.itemsSub = document.getElementById('items-sub');
+    elements.businessSub = document.getElementById('business-sub');
+    elements.clickZone = document.getElementById('click-zone');
     elements.mainJobsList = document.getElementById('main-jobs-list');
     elements.freelanceList = document.getElementById('freelance-list');
     elements.activeContractsList = document.getElementById('active-contracts-list');
     elements.investmentList = document.getElementById('investment-list');
     elements.realEstateList = document.getElementById('real-estate-list');
-    elements.housingList = document.getElementById('housing-list');
-    elements.toolsList = document.getElementById('tools-list');
-    elements.insuranceList = document.getElementById('insurance-list');
-    elements.lifestyleList = document.getElementById('lifestyle-list');
     elements.businessOverview = document.getElementById('business-overview');
     elements.businessList = document.getElementById('business-list');
     elements.miniMartPanel = document.getElementById('mini-mart-panel');
+    elements.upgradeFill = document.getElementById('upgrade-fill');
+    elements.upgradeBtn = document.getElementById('upgrade-btn');
+    elements.upgradeTier = document.getElementById('upgrade-tier');
+    elements.upgradeCostLabel = document.getElementById('upgrade-cost-label');
+    elements.upgradeBtnText = document.getElementById('upgrade-btn-text');
 }
 
 function updateWarnings() {
@@ -480,43 +502,12 @@ function sellInvestment(assetId) {
     return { ok: true, message: `Sold ${asset.title}.` };
 }
 
-function buyItem(itemId) {
-    const item = findById(ITEMS, itemId);
-    if (!item) return { ok: false, message: 'Item not found.' };
-    if (!item.exclusiveCategory && gameState.ownedItems.includes(item.id)) {
-        return { ok: false, message: 'Item already owned.' };
-    }
-    if (gameState.cash < item.cost) {
-        addEvent(`Not enough cash to buy ${item.title}.`);
-        render();
-        return { ok: false, message: 'Not enough cash.' };
-    }
-
-    if (item.exclusiveCategory) {
-        gameState.ownedItems = gameState.ownedItems.filter((ownedItemId) => {
-            const ownedItem = findById(ITEMS, ownedItemId);
-            return !ownedItem || ownedItem.category !== item.category;
-        });
-    }
-
-    gameState.cash -= item.cost;
-    gameState.ownedItems.push(item.id);
-    applyItemImmediateEffects(item);
-    recalculateDerivedValues();
-    addEvent(`Bought item: ${item.title}.`);
-    render();
-    return { ok: true, message: `Bought ${item.title}.` };
+function getItemMonthlyCost() {
+    return 0;
 }
 
-function applyItemImmediateEffects(item) {
-    if (item.health) gameState.health = clamp(gameState.health + item.health, 0, 100);
-    if (item.happiness) gameState.happiness = clamp(gameState.happiness + item.happiness, 0, 100);
-    if (item.reputation) gameState.reputation = clamp(gameState.reputation + item.reputation, 0, 100);
-    ['professional', 'business', 'finance', 'social', 'discipline'].forEach((skill) => {
-        if (item[skill]) {
-            gameState.skills[skill] = clamp((gameState.skills[skill] || 0) + item[skill], 0, 100);
-        }
-    });
+function buyItem(itemId) {
+    return { ok: false, message: 'Feature coming soon.' };
 }
 
 function startBusiness(businessId) {
@@ -847,35 +838,7 @@ function renderInvestments() {
 }
 
 function renderItems() {
-    const renderItemGroup = (category, element, type) => {
-        const html = ITEMS.filter((item) => item.category === category).map((item) => {
-            const owned = gameState.ownedItems.includes(item.id);
-            const stats = [
-                { label: 'Cost', value: formatMoney(item.cost), highlight: !owned },
-                { label: 'Monthly', value: item.monthlyCost ? formatMoney(item.monthlyCost) : '0' }
-            ];
-
-            const effectStats = ['health', 'happiness', 'reputation', 'professional', 'social']
-                .filter((key) => item[key])
-                .map((key) => ({ label: key.substring(0, 3), value: `${item[key] > 0 ? '+' : ''}${item[key]}` }));
-
-            stats.push(...effectStats);
-
-            return renderListRow({
-                type,
-                title: item.title,
-                stats,
-                value: owned ? '<span class="gold-text">OWNED</span>' : '',
-                actionHTML: renderActionButton('buyItem', item.id, owned && item.exclusiveCategory ? 'ACTIVE' : owned ? 'OWNED' : 'BUY', owned)
-            });
-        }).join('');
-        setHTML(element, html || '<div class="empty-state">No items</div>');
-    };
-
-    renderItemGroup('housing', elements.housingList, 'housing');
-    renderItemGroup('tool', elements.toolsList, 'tool');
-    renderItemGroup('insurance', elements.insuranceList, 'insurance');
-    renderItemGroup('lifestyle', elements.lifestyleList, 'lifestyle');
+    // Items system removed/simplified
 }
 
 function renderBusinessBackButton(targetAction = 'closeBusinessPanel') {
@@ -1052,20 +1015,6 @@ function renderBusinessFlow() {
     if (panel === 'mini_mart_detail') renderMiniMartDetail();
 }
 
-function renderSkills() {
-    const html = Object.entries(gameState.skills).map(([skill, value]) => {
-        const percent = clamp(value * 10, 0, 100);
-        return `
-            <div class="skill-item">
-                <span>${escapeHTML(skill)}</span>
-                <strong>${value.toFixed(1)}</strong>
-                <div class="skill-bar"><div style="width: ${percent}%"></div></div>
-            </div>
-        `;
-    }).join('');
-
-    setHTML(elements.skillGrid, html);
-}
 
 function renderDynamicSections() {
     renderJobs();
@@ -1074,7 +1023,6 @@ function renderDynamicSections() {
     renderInvestments();
     renderItems();
     renderBusinessFlow();
-    renderSkills();
 }
 
 function render() {
@@ -1099,11 +1047,27 @@ function render() {
     setText(elements.businessSub, `${gameState.activeBusinesses.length} active businesses`);
     renderDynamicSections();
 
-    updateSpeedButtons();
 
     window.dispatchEvent(new CustomEvent('richlifesim:update', {
         detail: getGameSnapshot()
     }));
+
+    if (elements.clickZone) {
+        const progress = Math.min(100, (gameState.cash / gameState.upgradeCost) * 100);
+        if (elements.upgradeFill) elements.upgradeFill.style.width = `${progress}%`;
+        
+        const tierName = TIER_NAMES[gameState.tapLevel - 1] || "Elite";
+        if (elements.upgradeTier) elements.upgradeTier.textContent = `${tierName} • Tap: ${formatMoney(gameState.tapValue)}`;
+        if (elements.upgradeCostLabel) elements.upgradeCostLabel.textContent = `Progress`;
+        
+        if (elements.upgradeBtnText) {
+            elements.upgradeBtnText.textContent = `Level Up (${formatMoney(gameState.upgradeCost)})`;
+        }
+        
+        if (elements.upgradeBtn) {
+            elements.upgradeBtn.disabled = gameState.cash < gameState.upgradeCost;
+        }
+    }
 
     if (window.lucide) {
         window.lucide.createIcons();
@@ -1163,6 +1127,60 @@ function setupNavigation() {
     });
 }
 
+
+function setupClicker() {
+    if (!elements.clickZone) return;
+
+    elements.clickZone.addEventListener('click', (e) => {
+        const amount = gameState.tapValue;
+        gameState.cash += amount;
+        
+        // Visual feedback
+        createFloatingText(e.clientX, e.clientY, `+$${amount}`);
+        
+        if (window.navigator.vibrate) {
+            window.navigator.vibrate(10);
+        }
+        
+        render();
+    });
+
+    if (elements.upgradeBtn) {
+        elements.upgradeBtn.addEventListener('click', () => {
+            if (gameState.cash >= gameState.upgradeCost) {
+                gameState.cash -= gameState.upgradeCost;
+                gameState.tapLevel++;
+                gameState.tapValue = Math.round(gameState.tapValue * 3);
+                gameState.upgradeCost = Math.round(gameState.upgradeCost * 5);
+                
+                const nextTier = TIER_NAMES[gameState.tapLevel - 1] || "Elite";
+                addEvent(`Clicker upgraded to ${nextTier}!`);
+                render();
+                
+                if (window.navigator.vibrate) {
+                    window.navigator.vibrate([30, 50, 30]);
+                }
+            }
+        });
+    }
+}
+
+function createFloatingText(x, y, text) {
+    const el = document.createElement('div');
+    el.className = 'floating-cash';
+    el.textContent = text;
+    
+    // Adjust position relative to the container
+    const rect = elements.clickZone.getBoundingClientRect();
+    el.style.left = `${x - rect.left}px`;
+    el.style.top = `${y - rect.top}px`;
+    
+    elements.clickZone.appendChild(el);
+    
+    setTimeout(() => {
+        el.remove();
+    }, 800);
+}
 
 function setupComingSoonButtons() {
     document.querySelectorAll('[data-coming-soon]').forEach((button) => {
@@ -1264,6 +1282,7 @@ function init() {
     setupNavigation();
     setupActionControls();
     setupComingSoonButtons();
+    setupClicker();
     exposeGameApi();
     recalculateDerivedValues();
     addEvent('Realtime simulation initialized.');

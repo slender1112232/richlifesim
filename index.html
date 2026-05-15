@@ -55,6 +55,22 @@
                         <div class="main-balance-value" id="balance">$15,000</div>
                         <div class="cashflow-indicator" id="cashflow-label">+$250/mo</div>
                     </div>
+
+                    <div class="upgrade-container glass-card">
+                        <div class="upgrade-info">
+                            <span id="upgrade-tier">Tier 1 • Tap: $5</span>
+                            <span id="upgrade-cost-label">Next: $500</span>
+                        </div>
+                        <div class="upgrade-action-row">
+                            <div class="stat-progress-bar">
+                                <div class="stat-fill gold" id="upgrade-fill" style="width: 0%;"></div>
+                            </div>
+                            <button class="upgrade-btn" id="upgrade-btn" disabled>
+                                <i data-lucide="trending-up"></i>
+                                <span id="upgrade-btn-text">Level Up ($500)</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="click-zone" id="click-zone">
@@ -69,20 +85,10 @@
                 <div class="glass-card primary-header-card">
                     <div class="header-label">Monthly Expenses</div>
                     <div class="header-value" id="total-expenses">$650</div>
-                    <div class="header-sub" id="items-sub">Lifestyle: Stable</div>
+                    <div class="header-sub" id="items-sub">Basic Living Costs</div>
                 </div>
 
-                <h3 class="section-title">Housing</h3>
-                <div id="housing-list"></div>
-
-                <h3 class="section-title">Tools & Gear</h3>
-                <div id="tools-list"></div>
-
-                <h3 class="section-title">Insurance</h3>
-                <div id="insurance-list"></div>
-
-                <h3 class="section-title">Lifestyle</h3>
-                <div id="lifestyle-list"></div>
+                <div class="view-spacer"></div>
             </section>
 
             <section id="view-business" class="view fade-in-up">
@@ -114,13 +120,13 @@
                 <i data-lucide="user"></i>
                 <span>Profile</span>
             </div>
-            <div class="nav-item" data-view="items">
-                <i data-lucide="shopping-cart"></i>
-                <span>Items</span>
-            </div>
             <div class="nav-item" data-view="business">
                 <i data-lucide="briefcase"></i>
                 <span>Business</span>
+            </div>
+            <div class="nav-item" data-view="items">
+                <i data-lucide="shopping-cart"></i>
+                <span>Items</span>
             </div>
         </nav>
     </div>
