@@ -625,6 +625,40 @@ body {
     cursor: not-allowed;
 }
 
+.auto-click-btn {
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 14px;
+    background: #f8fafc;
+    border: 1px solid rgba(34, 197, 94, 0.22);
+    color: var(--brand-primary);
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+
+.auto-click-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+.auto-click-btn:hover {
+    transform: translateY(-1px);
+    background: rgba(34, 197, 94, 0.08);
+}
+
+.auto-click-btn.active {
+    background: var(--brand-primary);
+    color: white;
+    box-shadow: 0 6px 18px rgba(34, 197, 94, 0.28);
+}
+
 /* Click Zone */
 .click-zone {
     flex: 1;

@@ -158,6 +158,7 @@ const gameState = {
     tapLevel: 1,
     tapValue: 1,
     upgradeCost: 75,
+    isAutoClicking: false,
     eventLog: [],
     warnings: [],
     needsUIRender: true,
@@ -194,6 +195,7 @@ gameState.businessInventory = {
 const elements = {};
 let lastFrameTime = performance.now();
 let lastBusinessDetailRefresh = 0;
+let autoClickInterval = null;
 
 function clamp(value, min, max) {
     return Math.max(min, Math.min(max, value));
@@ -401,7 +403,6 @@ function getBusinessTaxRate(profit) {
 function recalculateDerivedValues() {
     const currentJob = getCurrentJob();
     const jobIncome = currentJob ? currentJob.salary : 0;
-    const itemExpenses = getItemMonthlyCost();
     const businessTotals = getBusinessTotals();
 
     const businessGrossProfit = businessTotals.profit;
@@ -410,10 +411,10 @@ function recalculateDerivedValues() {
 
     gameState.passiveIncome = calculatePassiveIncome();
     gameState.monthlyIncome = Math.round(jobIncome + gameState.passiveIncome - gameState.businessTax);
-    gameState.monthlyExpenses = Math.round(itemExpenses + Math.max(0, businessTotals.burn - businessTotals.revenue));
+    gameState.monthlyExpenses = 0;
     gameState.netWorth = Math.round(gameState.cash + getPortfolioValue() + getBusinessLiquidationValue() - gameState.debt);
-    gameState.monthlyCashflow = gameState.monthlyIncome - gameState.monthlyExpenses;
-    gameState.retirementProgress = clamp((gameState.passiveIncome / Math.max(gameState.monthlyExpenses * 1.2, 1)) * 100, 0, 100);
+    gameState.monthlyCashflow = gameState.monthlyIncome;
+    gameState.retirementProgress = 0;
 }
 
 function getGameSnapshot() {
@@ -490,6 +491,8 @@ function cacheElements() {
     elements.upgradeBtn = document.getElementById('upgrade-btn');
     elements.upgradeBtnText = document.getElementById('upgrade-btn-text');
     elements.upgradeCostInline = document.getElementById('upgrade-cost-inline');
+    elements.autoClickBtn = document.getElementById('auto-click-btn');
+    elements.autoClickBtnText = document.getElementById('auto-click-btn-text');
 
     // Profile stat tiles
     elements.profileRank = document.getElementById('profile-rank');
@@ -504,10 +507,6 @@ function cacheElements() {
 
 function updateWarnings() {
     const warnings = [];
-
-    if (gameState.cash < gameState.monthlyExpenses) {
-        warnings.push({ type: 'cash', label: 'Cash Crisis' });
-    }
 
     if (gameState.debt > Math.max(gameState.cash + gameState.monthlyIncome, 1)) {
         warnings.push({ type: 'debt', label: 'Debt Spiral' });
@@ -525,9 +524,6 @@ function processDailyTick() {
     gameState.day += 1;
 
     updateWarnings();
-
-    if (gameState.cash < gameState.monthlyExpenses) {
-    }
 
     processActiveContracts();
 
@@ -549,17 +545,6 @@ function processDailyTick() {
 
 function processMonthlySettlement() {
     recalculateDerivedValues();
-
-    gameState.cash -= gameState.monthlyExpenses;
-    addEvent(`Monthly bills paid: ${formatMoney(gameState.monthlyExpenses)}.`);
-
-    if (gameState.cash < 0) {
-        const deficit = Math.abs(gameState.cash);
-        gameState.debt += deficit;
-        gameState.cash = 0;
-        addEvent(`Deficit converted into debt: ${formatMoney(deficit)}.`);
-    }
-
     recalculateDerivedValues();
     addEvent(`New month started: Y${gameState.year} M${gameState.month}.`);
 }
@@ -1537,7 +1522,7 @@ function render() {
         'investing': { heroLabel: 'Portfolio Value', heroValue: formatMoney(getPortfolioValue()) },
         'profile': { heroLabel: 'Available Cash', heroValue: formatMoney(gameState.cash) },
         'business': { heroLabel: 'Business Profit', heroValue: `${formatMoney(gameState.businessProfit)}/s` },
-        'items': { heroLabel: 'Monthly Bills', heroValue: formatMoney(gameState.monthlyExpenses) }
+        'items': { heroLabel: 'Shop', heroValue: 'No Bills' }
     };
 
     const activeViewEl = document.querySelector('.view.active');
@@ -1576,12 +1561,14 @@ function render() {
 
             if (elements.upgradeBtnText) {
                 const canUpgrade = gameState.cash >= gameState.upgradeCost;
-                elements.upgradeBtnText.textContent = canUpgrade ? `Upgrade — ${formatMoney(gameState.upgradeCost)}` : `Need ${formatMoney(gameState.upgradeCost)}`;
+                elements.upgradeBtnText.textContent = canUpgrade ? `Upgrade - ${formatMoney(gameState.upgradeCost)}` : `Need ${formatMoney(gameState.upgradeCost)}`;
             }
 
             if (elements.upgradeBtn) {
                 elements.upgradeBtn.disabled = gameState.cash < gameState.upgradeCost;
             }
+
+            updateAutoClickButton();
         }
 
         if (window.lucide) {
@@ -1677,22 +1664,57 @@ function setupNavigation() {
 }
 
 
+function applyClickEarnings(event) {
+    const amount = gameState.tapValue;
+    gameState.cash += amount;
+
+    if (event) {
+        createFloatingText(event.clientX, event.clientY, `+${formatMoney(amount)}`);
+    }
+
+    gameState.needsUIRender = true;
+    render();
+}
+
+function updateAutoClickButton() {
+    if (!elements.autoClickBtn) return;
+    elements.autoClickBtn.classList.toggle('active', gameState.isAutoClicking);
+    if (elements.autoClickBtnText) {
+        elements.autoClickBtnText.textContent = gameState.isAutoClicking ? 'Stop Auto Click' : 'Auto Click';
+    }
+}
+
+function stopAutoClick() {
+    if (autoClickInterval) {
+        clearInterval(autoClickInterval);
+        autoClickInterval = null;
+    }
+    gameState.isAutoClicking = false;
+    updateAutoClickButton();
+}
+
+function toggleAutoClick() {
+    if (gameState.isAutoClicking) {
+        stopAutoClick();
+        return;
+    }
+
+    gameState.isAutoClicking = true;
+    updateAutoClickButton();
+    autoClickInterval = setInterval(() => {
+        applyClickEarnings();
+    }, 100);
+}
+
 function setupClicker() {
     if (!elements.clickZone) return;
 
     elements.clickZone.addEventListener('click', (e) => {
-        const amount = gameState.tapValue;
-        gameState.cash += amount;
-
-        // Visual feedback
-        createFloatingText(e.clientX, e.clientY, `+${formatMoney(amount)}`);
+        applyClickEarnings(e);
 
         if (window.navigator.vibrate) {
             window.navigator.vibrate(10);
         }
-
-        gameState.needsUIRender = true;
-        render();
     });
 
     if (elements.upgradeBtn) {
@@ -1712,6 +1734,12 @@ function setupClicker() {
                     window.navigator.vibrate([30, 50, 30]);
                 }
             }
+        });
+    }
+
+    if (elements.autoClickBtn) {
+        elements.autoClickBtn.addEventListener('click', () => {
+            toggleAutoClick();
         });
     }
 }
