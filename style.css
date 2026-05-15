@@ -703,6 +703,7 @@ body {
     letter-spacing: 4px;
     background: var(--brand-gradient);
     -webkit-background-clip: text;
+    background-clip: text;
     -webkit-text-fill-color: transparent;
     opacity: 0.9;
 }

@@ -1,100 +1,130 @@
-# 🏢 Business Empire: Cẩm Nang Quản Trị Toàn Tập
-## Rich Life Simulator - Phiên Bản Kinh Tế Đế Chế
+# Business Empire: Cẩm Nang Quản Trị
+## Rich Life Simulator - Hệ Thống Kinh Doanh Thực Tế
 
-Chào mừng bạn đến với tài liệu hướng dẫn chuyên sâu nhất về hệ thống **Kinh doanh (Business)**. Trong Rich Life Simulator, kinh doanh không chỉ là mua và bán, mà là nghệ thuật tối ưu hóa dòng tiền, quản lý rủi ro thuế và chiến lược hợp nhất doanh nghiệp để trở thành thực thể kinh tế thống trị toàn cầu.
-
----
-
-## 1. Các Chỉ Số Tài Chính Cốt Lõi (Core Financial Metrics)
-
-Để trở thành một nhà tài phiệt, bạn cần hiểu rõ các con số sau:
-
-*   **Gross Income (Thu nhập Gộp):** Tổng số tiền doanh nghiệp kiếm được mỗi giây trước khi đóng thuế. Đây là chỉ số thể hiện quy mô thực tế của doanh nghiệp.
-*   **Net Profit (Lợi nhuận Ròng):** Số tiền thực tế chảy vào túi bạn sau khi trừ Thuế. `Net Profit = Gross Income - Tax`.
-*   **Tax (Thuế Doanh nghiệp):** Khoản phí bắt buộc nộp cho nhà nước. Tỷ lệ thuế tăng dần khi bạn giàu lên (Thuế lũy tiến).
-*   **Capitalization (Vốn hóa):** Tổng giá trị của doanh nghiệp, bao gồm phí khởi tạo ban đầu và toàn bộ chi phí bạn đã bỏ ra để nâng cấp.
-*   **Liquidation (Thanh lý):** Khi bạn bán doanh nghiệp, bạn nhận lại **70% Vốn hóa**. Đây là lối thoát hiểm nếu bạn cần tiền mặt gấp hoặc muốn thay đổi chiến lược.
+Tài liệu này mô tả hệ thống **Kinh doanh (Business)** sau rebalance thực tế. Game vẫn trả tiền theo giây để người chơi thấy dòng tiền ngay, nhưng số liệu đã được hạ khỏi hướng fantasy: vốn khởi điểm chỉ `$500`, business đầu tiên là micro shop, ROI chậm hơn, và chain không còn tạo các con số vô lý.
 
 ---
 
-## 2. Hệ Thống Phân Cấp & Lộ Trình Hợp Nhất (Tiers & Mergers)
+## 1. Các chỉ số tài chính cốt lõi
 
-Trò chơi chia làm 3 bậc (Tier). Mỗi bậc yêu cầu nguyên liệu từ bậc trước đó để mở khóa.
-
-### 🟢 Tier 1: Local Shop (Cửa hàng đơn lẻ)
-*   **Vai trò:** Điểm khởi đầu.
-*   **Yêu cầu:** Chỉ cần tiền mặt (~$4,899).
-*   **Mục tiêu tối thượng:** Đạt Level 10 nhanh nhất có thể để **Archive** làm nguyên liệu.
-*   **Lợi nhuận tối đa:** ~$450,000/s.
-
-### 🔵 Tier 2: Small Chain of Shops (Chuỗi cửa hàng khu vực)
-*   **Vai trò:** Đòn bẩy tài chính.
-*   **Yêu cầu:** 3 Local Shop (Level 10) + $5,000,000 phí hợp nhất.
-*   **Lợi nhuận tối đa:** ~$30,000,000,000/s (30 Tỷ/giây).
-*   **Đặc điểm:** Bắt đầu chịu mức thuế cao (30%) ở các cấp độ cuối.
-
-### 🔴 Tier 3: Large Chain of Shops (Siêu tập đoàn toàn cầu)
-*   **Vai trò:** Thống trị tuyệt đối.
-*   **Yêu cầu:** 3 Small Chain (Level 10) + $100,000,000,000 phí hợp nhất.
-*   **Lợi nhuận tối đa:** ~$26,250,000,000,000,000/s (26 Triệu tỷ/giây).
-*   **Đặc điểm:** Đây là ngưỡng sức mạnh lớn nhất, khiến mọi chi phí khác trong game trở nên vô nghĩa.
+| Chỉ số | Ý nghĩa |
+| :--- | :--- |
+| **Gross Income** | Tổng thu nhập business tạo ra mỗi giây trước khi xét thuế hiển thị. |
+| **Business Tax** | Chỉ số thuế được tính theo bracket dựa trên tổng profit business hiện tại. Tax vẫn giữ hành vi cũ: được tính và hiển thị, còn cash tick theo giây vẫn cộng gross business income. |
+| **Capitalization** | Tổng vốn hóa của business, gồm chi phí mở ban đầu và chi phí đã bỏ ra để nâng cấp. |
+| **Earnings All Time** | Tổng doanh thu vận hành mà business đã tạo ra từ lúc được mở. |
+| **Break-even** | Business được xem là hoàn vốn khi `Earnings All Time >= Capitalization`. |
+| **Liquidation** | Khi bán business, bạn nhận lại **70% capitalization**. |
+| **Archive** | Level 10 business có thể được archive để đưa vào inventory làm nguyên liệu merge. Business đã archive không còn tạo income. |
 
 ---
 
-## 3. Chi Tiết Hệ Thống 10 Cấp Độ (Upgrade Stages)
+## 2. Business base income
 
-### Bảng Hệ Số Nhân & Danh Hiệu
+Người chơi bắt đầu với `$500`, nên Local Shop được hạ xuống `$400` để có thể mở business nhỏ ngay từ đầu.
 
-| Cấp | Danh hiệu (Mini Mart) | Income Mult | Cost Mult | Thu nhập ví dụ (Shop) |
+| Business | Opening Cost | Base Income |
+| :--- | :--- | :--- |
+| Shop / Local Shop | `$400` | `$10/s` |
+| Taxi company | `$2,500` | `$25/s` |
+| Shipping company | `$15K` | `$90/s` |
+| Factory | `$80K` | `$250/s` |
+| Construction Company | `$200K` | `$600/s` |
+| Car dealership | `$500K` | `$1,200/s` |
+| IT company | `$1M` | `$2,500/s` |
+| Bank | `$20M` | `$10K/s` |
+| Small chain of shops | `$50K` + merge materials | `$800/s` |
+| Large chain of shops | `$5M` + merge materials | `$50K/s` |
+
+---
+
+## 3. Tier và merge path
+
+| Tier | Business | Điều kiện mở | Income Level 1 | Income Level 10 |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | Street Stall | 1.0x | - | $30/s |
-| 2 | Corner Shop | 3.0x | 4.5x | $90/s |
-| 3 | Community Mart | 8.5x | 18.0x | $255/s |
-| 4 | Standard Mini Mart | 25.0x | 75.0x | $750/s |
-| 5 | Premium Boutique | 75.0x | 320.0x | $2,250/s |
-| 6 | Superette | 220.0x | 1,200.0x | $6,600/s |
-| 7 | Flagship Store | 650.0x | 5,000.0x | $19,500/s |
-| 8 | Regional Hub | 1,800.0x | 20,000.0x | $54,000/s |
-| 9 | Metropolitan Mart | 5,000.0x | 85,000.0x | $150,000/s |
-| 10 | Empire Hypermarket | 15,000.0x | 400,000.0x | $450,000/s |
+| 1 | Shop / Local Shop | Trả `$400` tiền mở | `$10/s` | `$220/s` |
+| 2 | Small chain of shops | 3 Local Shop Level 10 đã archive + `$50K` | `$800/s` | `$14.4K/s` |
+| 3 | Large chain of shops | 3 Small Chain Level 10 đã archive + `$5M` | `$50K/s` | `$750K/s` |
 
-**Hệ số nhân tối đa các bậc khác:**
-*   **Small Chain (Lvl 10):** x20,000 so với cơ bản ($30 Tỷ/s).
-*   **Large Chain (Lvl 10):** x350,000 so với cơ bản ($26.2 Triệu tỷ/s).
+### Merge thực tế
 
----
+Khi merge 3 Local Shop Level 10:
 
-## 4. Cơ Chế Thuế Lũy Tiến (Tax Brackets)
+- 1 Local Shop Level 10 tạo `$220/s`.
+- 3 Local Shop Level 10 tạo tổng cộng `$660/s`.
+- 1 Small Chain Level 1 tạo `$800/s`.
+- Small Chain Level 1 mạnh hơn khoảng **1.21x** so với tổng 3 Local Shop đã dùng làm nguyên liệu.
 
-Hệ thống tự động tính toán thuế dựa trên tổng lợi nhuận của bạn mỗi giây:
+Khi merge 3 Small Chain Level 10:
 
-1.  **Mức 1 (Doanh nghiệp nhỏ):** Lợi nhuận < $5,000/s -> **Thuế 5%**.
-2.  **Mức 2 (Quy mô trung bình):** Lợi nhuận $5,000 - $50,000/s -> **Thuế 15%**.
-3.  **Mức 3 (Đế chế kinh doanh):** Lợi nhuận > $50,000/s -> **Thuế 30%**.
-
-**Ví dụ:** Nếu bạn kiếm được $100,000/s, bạn sẽ đóng thuế $30,000/s. Số tiền thực nhận là $70,000/s.
+- 1 Small Chain Level 10 tạo `$14.4K/s`.
+- 3 Small Chain Level 10 tạo tổng cộng `$43.2K/s`.
+- 1 Large Chain Level 1 tạo `$50K/s`.
+- Large Chain Level 1 mạnh hơn khoảng **1.16x** so với tổng 3 Small Chain đã dùng làm nguyên liệu.
 
 ---
 
-## 5. Chiến Thuật Quản Trị Tối Ưu (Pro Tips)
+## 4. Local Shop upgrade stages
 
-### 💡 Chiến thuật "Tích Tiểu Thành Đại"
-Đừng vội vàng nâng cấp 1 shop lên Level 10 ngay lập tức nếu bạn đang thiếu vốn. Hãy mua **10 shop Level 1** trước. Điều này mang lại lợi nhuận ổn định và ít rủi ro hơn là dồn toàn bộ tiền vào 1 shop lớn nhưng bị kẹt ở mức thuế cao.
+| Cấp | Danh hiệu | Income Mult | Cost Mult | Income | Upgrade Cost |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | Street Stall | 1.0x | - | `$10/s` | - |
+| 2 | Corner Shop | 1.4x | 1.0x | `$14/s` | `$400` |
+| 3 | Community Mart | 2.0x | 2.5x | `$20/s` | `$1,000` |
+| 4 | Standard Mini Mart | 3.0x | 6.0x | `$30/s` | `$2,400` |
+| 5 | Premium Boutique | 4.5x | 14.0x | `$45/s` | `$5,600` |
+| 6 | Superette | 6.5x | 32.0x | `$65/s` | `$12.8K` |
+| 7 | Flagship Store | 9.0x | 75.0x | `$90/s` | `$30K` |
+| 8 | Regional Hub | 12.0x | 170.0x | `$120/s` | `$68K` |
+| 9 | Metropolitan Mart | 16.0x | 380.0x | `$160/s` | `$152K` |
+| 10 | Empire Hypermarket | 22.0x | 850.0x | `$220/s` | `$340K` |
 
-### 💡 Quy luật Hợp Nhất (The Merge Rule)
-Khi bạn hợp nhất 3 shop Level 10 thành 1 Small Chain, bạn sẽ mất đi thu nhập của 3 shop cũ. Tuy nhiên, 1 Small Chain (Level 1) có thu nhập **gấp ~3.3 lần** tổng của 3 shop cũ cộng lại. 
-*   **Lời khuyên:** Chỉ hợp nhất khi bạn có đủ tiền trả Phí Hợp Nhất ($5,000,000) và vẫn còn các shop khác để duy trì dòng tiền.
+Curve mới cố tình làm upgrade cấp cao đắt hơn tốc độ tăng income. Bạn vẫn có tiền theo giây, nhưng để scale lớn cần vốn đáng kể và thời gian hoàn vốn rõ ràng.
 
-### 💡 Quản lý Slot (Inventory)
-Bạn chỉ có tối đa **10 slot** kinh doanh. Khi đạt đến giới hạn này, cách duy nhất để tăng thu nhập là:
-1.  Nâng cấp các shop hiện có lên Level cao hơn.
-2.  Hợp nhất (Merge) để giải phóng slot và bắt đầu một Tier mới mạnh mẽ hơn.
+---
+
+## 5. Chain upgrade scale
+
+| Chain | Level 1 | Level 10 | Ghi chú |
+| :--- | :--- | :--- | :--- |
+| Small Chain | `$800/s` | `$14.4K/s` | Tăng trưởng mạnh nhưng vẫn trong phạm vi doanh nghiệp vừa/lớn. |
+| Large Chain | `$50K/s` | `$750K/s` | Rất mạnh, nhưng không còn tạo thu nhập 15-20 chữ số mỗi giây. |
 
 ---
 
-## 6. Lưu Ý Quan Trọng
-*   **Archive:** Khi bạn Archive một shop, nó sẽ biến mất khỏi danh sách Active và dừng sinh lời. Nó trở thành "nguyên liệu" trong kho. Bạn không thể "Un-archive" (Hủy lưu trữ).
-*   **Upgrade Cost:** Giá nâng cấp tăng rất nhanh (theo hàm mũ). Hãy luôn kiểm tra số dư trước khi nâng cấp để tránh việc cạn kiệt vốn lưu động.
+## 6. Tax brackets
+
+Tax formula không đổi:
+
+| Profit business | Tax rate |
+| :--- | :--- |
+| `<= $0/s` | `0%` |
+| `< $5,000/s` | `5%` |
+| `< $50,000/s` | `15%` |
+| `>= $50,000/s` | `30%` |
+
+Lưu ý: tax hiện là chỉ số tính/hiển thị trong UI. Cash tăng theo giây vẫn dựa trên gross business income.
 
 ---
-*Cẩm nang này sẽ được cập nhật khi có các thay đổi về chính sách kinh tế trong game.*
+
+## 7. Management ROI
+
+Màn hình **Management** có card **Break-even** để cho biết business đã hoàn vốn vận hành chưa:
+
+- **Profitable:** `earningsAllTime` đã lớn hơn hoặc bằng `capitalization`.
+- **Not yet:** business vẫn cần thêm doanh thu để bù đủ vốn mở shop và vốn nâng cấp.
+- **Profit / To break even:** hiển thị số tiền đã lời hoặc còn thiếu để hoàn vốn.
+- **Earned / Invested:** so sánh doanh thu tích lũy với tổng vốn đã bỏ vào business.
+- **ETA:** ước tính thời gian còn lại để hoàn vốn theo revenue/second hiện tại. Khi đã hoàn vốn, card hiển thị `Paid back`.
+
+Nâng cấp business làm `capitalization` tăng thêm, nên một shop đã hoàn vốn có thể quay lại trạng thái **Not yet** nếu chi phí nâng cấp mới lớn hơn phần profit tích lũy.
+
+---
+
+## 8. Ghi chú quan trọng
+
+- UI rút gọn số lớn theo K/M/B/T để tránh chuỗi tiền quá dài.
+- Bán business trả lại **70% capitalization**.
+- Upgrade cost được tính từ opening cost nhân với `costMult` của cấp tiếp theo.
+- `incomePerHour` trong code hiện đang được UI/game loop dùng như income mỗi giây.
+- ROI trong Management là hoàn vốn vận hành, không tính tiền bán lại 70%.

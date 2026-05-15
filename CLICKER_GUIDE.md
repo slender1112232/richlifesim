@@ -1,61 +1,78 @@
-# 🖱️ Clicker Strategy Guide: Nghệ Thuật Kiếm Tiền Thủ Công
-## Rich Life Simulator - Hệ Thống Tap to Earn
+# Clicker Strategy Guide: Kiếm Tiền Thủ Công
+## Rich Life Simulator - Tap to Earn Thực Tế
 
-Trong Rich Life Simulator, trước khi bạn có một đế chế tự vận hành, đôi tay của bạn chính là công cụ kiếm tiền mạnh mẽ nhất. Hệ thống **Tap to Earn** cho phép bạn tích lũy vốn nhanh chóng để tái đầu tư vào các loại hình kinh doanh thụ động.
+Clicker là nguồn tiền chủ động để hỗ trợ vốn nhỏ, không còn là đường tắt làm giàu vô hạn. Sau rebalance thực tế, người chơi bắt đầu với `$1/click`, upgrade đầu tiên giá `$75`, và chi phí tăng nhanh hơn sức mạnh click.
 
 ---
 
-## 1. Các Chỉ Số Cơ Bản (Key Metrics)
+## 1. Các chỉ số cơ bản
 
 | Chỉ số | Ý nghĩa |
 | :--- | :--- |
-| **Tap Value** | Số tiền bạn nhận được cho mỗi lần chạm vào màn hình. |
-| **Tap Level** | Cấp độ hiện tại của kỹ năng kiếm tiền thủ công (Tối đa 10). |
-| **Upgrade Cost** | Chi phí cần thiết để nâng cấp lên cấp độ tiếp theo. |
-| **Tap Tier** | Danh hiệu phản ánh đẳng cấp kiếm tiền của bạn. |
+| **Tap Value** | Số tiền nhận được cho mỗi lần click. Giá trị khởi đầu là `$1`. |
+| **Tap Level** | Cấp hiện tại của clicker. Code hiện tại không đặt giới hạn cứng cho level. |
+| **Upgrade Cost** | Chi phí để nâng từ level hiện tại lên level tiếp theo. Giá khởi đầu là `$75`. |
+| **Tap Tier** | Danh hiệu hiển thị theo `TIER_NAMES` trong code. Nếu level vượt danh sách này, UI fallback sang `Elite`. |
 
 ---
 
-## 2. Hệ Thống Danh Hiệu & Tiến Trình (Tiers & Progression)
+## 2. Scaling logic
 
-Mỗi lần nâng cấp, bạn sẽ tiến thêm một bước trên nấc thang danh vọng. Mỗi cấp độ sẽ **gấp đôi (2.0x)** giá trị mỗi cú click.
+- Khi nâng cấp thành công, `tapLevel` tăng thêm `1`.
+- `tapValue` được nhân với `CLICKER_VALUE_MULTIPLIER = 1.45`.
+- `upgradeCost` được nhân với `CLICKER_COST_MULTIPLIER = 2.0`.
+- Cost tăng nhanh hơn value để clicker hữu dụng đầu game nhưng không vượt business dài hạn.
+- Nếu trình duyệt hỗ trợ, game gọi `navigator.vibrate` khi click và khi nâng cấp để tạo haptic feedback.
 
-| Cấp | Danh hiệu (Tier Name) | Giá trị mỗi Click | Chi phí nâng cấp |
+---
+
+## 3. Tier names và giá trị hiện tại
+
+| Level | Tier Name | Tap Value | Upgrade Cost hiển thị ở level đó |
 | :--- | :--- | :--- | :--- |
-| 1 | **Scavenger** | $1 | $150 |
-| 2 | **Street Hustler** | $2 | $330 |
-| 3 | **Side Gigger** | $4 | $726 |
-| 4 | **Micro-Entrepreneur** | $8 | $1,597 |
-| 5 | **Startup Founder** | $16 | $3,514 |
-| 6 | **Rising Executive** | $32 | $7,730 |
-| 7 | **Corporate Powerhouse** | $64 | $17,006 |
-| 8 | **Industry Mogul** | $128 | $37,414 |
-| 9 | **Capitalist Titan** | $256 | $82,311 |
-| 10 | **Economic Sovereign** | $512 | $181,085 |
+| 1 | Scavenger | `$1` | `$75` |
+| 2 | Odd-Jobber | `$1.45` | `$150` |
+| 3 | Gig Worker | `$2.10` | `$300` |
+| 4 | Freelancer | `$3.04` | `$600` |
+| 5 | Professional | `$4.41` | `$1,200` |
+| 6 | Specialist | `$6.39` | `$2,400` |
+| 7 | Consultant | `$9.27` | `$4,800` |
+| 8 | Expert | `$13.44` | `$9,600` |
+| 9 | Executive | `$19.49` | `$19.2K` |
+| 10 | Director | `$28.26` | `$38.4K` |
+| 11 | Partner | `$40.98` | `$76.8K` |
+| 12 | Tycoon | `$59.42` | `$154K` |
+| 13 | Magnate | `$86.16` | `$307K` |
+| 14 | Titan | `$124.93` | `$614K` |
+| 15 | Visionary | `$181.15` | `$1.23M` |
+| 16 | Global Power | `$262.67` | `$2.46M` |
+| 17 | World Leader | `$380.87` | `$4.92M` |
+| 18 | Economic Force | `$552.26` | `$9.83M` |
+| 19 | History Maker | `$800.78` | `$19.7M` |
+| 20 | Legend | `$1,161.13` | `$39.3M` |
+
+`Upgrade Cost` trong bảng là số đang hiển thị khi bạn ở level đó, tức chi phí để nâng lên level kế tiếp.
 
 ---
 
-## 3. Cơ Chế Tăng Trưởng (Scaling Logic)
+## 4. Chiến thuật sử dụng
 
-Hệ thống được cân bằng theo các quy tắc toán học sau để đảm bảo trải nghiệm mượt mà:
-*   **Giá trị Click (Tap Value):** Tăng trưởng theo hệ số **2.0x** mỗi cấp. Điều này mang lại cảm giác sức mạnh tăng vọt sau mỗi lần nâng cấp.
-*   **Chi phí nâng cấp (Upgrade Cost):** Tăng trưởng theo hệ số **2.2x** mỗi cấp. Tốc độ tăng giá chậm hơn một chút so với tốc độ tăng thu nhập để khuyến khích người chơi kiên trì nâng cấp.
+### Early game
 
----
+Với vốn khởi điểm `$500`, clicker giúp bạn kiếm thêm vốn lẻ hoặc bù tiền thiếu cho upgrade. Tuy nhiên Local Shop giá `$400`, nên business mới là nguồn cashflow chính từ rất sớm.
 
-## 4. Chiến Thuật Clicker Hiệu Quả (Strategic Tips)
+### Mid game
 
-### 💡 Giai đoạn "Vốn mồi" (Early Game)
-Trong 3-5 cấp độ đầu tiên, Clicker là nguồn thu nhập chính. Hãy dồn toàn bộ tiền để nâng cấp Clicker lên ít nhất Level 5 trước khi nghĩ đến việc mua shop đầu tiên. Việc này giúp bạn kiếm đủ $5,000 khởi nghiệp nhanh hơn nhiều so với việc chờ đợi.
+Clicker vẫn có ích nếu bạn còn click thường xuyên, nhưng cost tăng nhanh. Hãy so sánh mỗi lần nâng clicker với việc mở business mới hoặc nâng cấp shop.
 
-### 💡 Tận dụng sự kiện (Vibration & Feedback)
-Hệ thống có phản hồi rung (Haptic Feedback) khi bạn click. Hãy tận dụng cảm giác này để duy trì nhịp độ click đều đặn, tối ưu hóa lượng tiền kiếm được mỗi giây.
+### Late game
 
-### 💡 Khi nào nên dừng nâng cấp Clicker?
-Khi bạn đã sở hữu **Small Chain of Shops**, thu nhập thụ động mỗi giây sẽ bắt đầu vượt xa số tiền bạn có thể click tay. Lúc này, hãy dừng nâng cấp Clicker và tập trung toàn bộ vốn vào việc mở rộng đế chế kinh doanh.
+Clicker trở thành bonus chủ động. Doanh nghiệp, ROI Management và các quyết định nâng cấp/merge mới là trọng tâm để tăng tài sản.
 
 ---
 
-## 5. Lưu Ý
-*   Nâng cấp Clicker là **vĩnh viễn** và không bao giờ bị mất đi, ngay cả khi bạn bán shop hay hợp nhất doanh nghiệp.
-*   Clicker không bị tính thuế doanh nghiệp, vì vậy đây là nguồn thu nhập "sạch" 100% chảy trực tiếp vào số dư của bạn.
+## 5. Ghi chú
+
+- Clicker upgrade là vĩnh viễn trong phiên game hiện tại.
+- Clicker không dùng business slot và không bị ảnh hưởng bởi archive, sell, hoặc merge business.
+- Code hiện tại không có max level clicker; sau khi vượt danh sách tier, UI dùng tên fallback `Elite`.

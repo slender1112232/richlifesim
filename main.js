@@ -2,6 +2,8 @@ const DAY_LENGTH_MS = 1000;
 const DAYS_PER_MONTH = 30;
 const MONTHS_PER_YEAR = 12;
 const MAX_LOG_ENTRIES = 8;
+const CLICKER_VALUE_MULTIPLIER = 1.45;
+const CLICKER_COST_MULTIPLIER = 2.0;
 
 const TIER_NAMES = [
     "Scavenger",
@@ -86,57 +88,57 @@ const BUSINESSES = [
 ];
 
 const SHOP_TYPES = [
-    { id: 'local_shop', title: 'Shop', openingCost: 4899, stage: 1, category: 'Retail', capitalization: 4899, incomePerHour: 30, requires: null },
-    { id: 'taxi_company', title: 'Taxi company', openingCost: 9999, stage: 1, category: 'Transport', capitalization: 9999, incomePerHour: 75, requires: null },
-    { id: 'shipping_company', title: 'Shipping company', openingCost: 19899, stage: 1, category: 'Logistics', capitalization: 19899, incomePerHour: 160, requires: null },
-    { id: 'factory', title: 'Factory', openingCost: 24999, stage: 1, category: 'Production', capitalization: 24999, incomePerHour: 220, requires: null },
-    { id: 'construction_company', title: 'Construction Company', openingCost: 35400, stage: 1, category: 'Construction', capitalization: 35400, incomePerHour: 350, requires: null },
-    { id: 'car_dealership', title: 'Car dealership', openingCost: 40000, stage: 1, category: 'Automotive', capitalization: 40000, incomePerHour: 420, requires: null },
-    { id: 'it_company', title: 'IT company', openingCost: 350000, stage: 1, category: 'Technology', capitalization: 350000, incomePerHour: 4000, requires: null },
-    { id: 'bank', title: 'Bank', openingCost: 10000000, stage: 1, category: 'Finance', capitalization: 10000000, incomePerHour: 150000, requires: null },
+    { id: 'local_shop', title: 'Shop', openingCost: 400, stage: 1, category: 'Retail', capitalization: 400, incomePerHour: 10, requires: null },
+    { id: 'taxi_company', title: 'Taxi company', openingCost: 2500, stage: 1, category: 'Transport', capitalization: 2500, incomePerHour: 25, requires: null },
+    { id: 'shipping_company', title: 'Shipping company', openingCost: 15000, stage: 1, category: 'Logistics', capitalization: 15000, incomePerHour: 90, requires: null },
+    { id: 'factory', title: 'Factory', openingCost: 80000, stage: 1, category: 'Production', capitalization: 80000, incomePerHour: 250, requires: null },
+    { id: 'construction_company', title: 'Construction Company', openingCost: 200000, stage: 1, category: 'Construction', capitalization: 200000, incomePerHour: 600, requires: null },
+    { id: 'car_dealership', title: 'Car dealership', openingCost: 500000, stage: 1, category: 'Automotive', capitalization: 500000, incomePerHour: 1200, requires: null },
+    { id: 'it_company', title: 'IT company', openingCost: 1000000, stage: 1, category: 'Technology', capitalization: 1000000, incomePerHour: 2500, requires: null },
+    { id: 'bank', title: 'Bank', openingCost: 20000000, stage: 1, category: 'Finance', capitalization: 20000000, incomePerHour: 10000, requires: null },
 
     // Mergers
-    { id: 'small_chain', title: 'Small chain of shops', openingCost: 5000000, stage: 1, category: 'Retail Chain', capitalization: 5000000, incomePerHour: 1500000, requires: 'local_shop' },
-    { id: 'large_chain', title: 'Large chain of shops', openingCost: 100000000000, stage: 1, category: 'Retail Empire', capitalization: 100000000000, incomePerHour: 75000000000, requires: 'small_chain' }
+    { id: 'small_chain', title: 'Small chain of shops', openingCost: 50000, stage: 1, category: 'Retail Chain', capitalization: 50000, incomePerHour: 800, requires: 'local_shop' },
+    { id: 'large_chain', title: 'Large chain of shops', openingCost: 5000000, stage: 1, category: 'Retail Empire', capitalization: 5000000, incomePerHour: 50000, requires: 'small_chain' }
 ];
 
 const MINI_MART_STAGES = [
     { stage: 1, title: 'Street Stall', incomeMult: 1.0, costMult: 0 },
-    { stage: 2, title: 'Corner Shop', incomeMult: 3.0, costMult: 4.5 },
-    { stage: 3, title: 'Community Mart', incomeMult: 8.5, costMult: 18.0 },
-    { stage: 4, title: 'Standard Mini Mart', incomeMult: 25.0, costMult: 75.0 },
-    { stage: 5, title: 'Premium Boutique', incomeMult: 75.0, costMult: 320.0 },
-    { stage: 6, title: 'Superette', incomeMult: 220.0, costMult: 1200.0 },
-    { stage: 7, title: 'Flagship Store', incomeMult: 650.0, costMult: 5000.0 },
-    { stage: 8, title: 'Regional Hub', incomeMult: 1800.0, costMult: 20000.0 },
-    { stage: 9, title: 'Metropolitan Mart', incomeMult: 5000.0, costMult: 85000.0 },
-    { stage: 10, title: 'Empire Hypermarket', incomeMult: 15000.0, costMult: 400000.0 }
+    { stage: 2, title: 'Corner Shop', incomeMult: 1.4, costMult: 1.0 },
+    { stage: 3, title: 'Community Mart', incomeMult: 2.0, costMult: 2.5 },
+    { stage: 4, title: 'Standard Mini Mart', incomeMult: 3.0, costMult: 6.0 },
+    { stage: 5, title: 'Premium Boutique', incomeMult: 4.5, costMult: 14.0 },
+    { stage: 6, title: 'Superette', incomeMult: 6.5, costMult: 32.0 },
+    { stage: 7, title: 'Flagship Store', incomeMult: 9.0, costMult: 75.0 },
+    { stage: 8, title: 'Regional Hub', incomeMult: 12.0, costMult: 170.0 },
+    { stage: 9, title: 'Metropolitan Mart', incomeMult: 16.0, costMult: 380.0 },
+    { stage: 10, title: 'Empire Hypermarket', incomeMult: 22.0, costMult: 850.0 }
 ];
 
 const SMALL_CHAIN_STAGES = [
     { stage: 1, title: 'Local Network', incomeMult: 1.0, costMult: 0 },
-    { stage: 2, title: 'District Chain', incomeMult: 3.2, costMult: 5.0 },
-    { stage: 3, title: 'Citywide Presence', incomeMult: 9.5, costMult: 22.0 },
-    { stage: 4, title: 'Regional Expansion', incomeMult: 28.0, costMult: 90.0 },
-    { stage: 5, title: 'Multi-City Brand', incomeMult: 85.0, costMult: 400.0 },
-    { stage: 6, title: 'State Monopoly', incomeMult: 250.0, costMult: 1800.0 },
-    { stage: 7, title: 'National Leader', incomeMult: 750.0, costMult: 8000.0 },
-    { stage: 8, title: 'National Empire', incomeMult: 2200.0, costMult: 35000.0 },
-    { stage: 9, title: 'Continental Giant', incomeMult: 6500.0, costMult: 150000.0 },
-    { stage: 10, title: 'Global Franchise', incomeMult: 20000.0, costMult: 750000.0 }
+    { stage: 2, title: 'District Chain', incomeMult: 1.3, costMult: 1.2 },
+    { stage: 3, title: 'Citywide Presence', incomeMult: 1.8, costMult: 3.0 },
+    { stage: 4, title: 'Regional Expansion', incomeMult: 2.5, costMult: 7.0 },
+    { stage: 5, title: 'Multi-City Brand', incomeMult: 3.5, costMult: 16.0 },
+    { stage: 6, title: 'State Monopoly', incomeMult: 5.0, costMult: 36.0 },
+    { stage: 7, title: 'National Leader', incomeMult: 7.0, costMult: 80.0 },
+    { stage: 8, title: 'National Empire', incomeMult: 10.0, costMult: 180.0 },
+    { stage: 9, title: 'Continental Giant', incomeMult: 14.0, costMult: 420.0 },
+    { stage: 10, title: 'Global Franchise', incomeMult: 18.0, costMult: 900.0 }
 ];
 
 const LARGE_CHAIN_STAGES = [
     { stage: 1, title: 'National Anchor', incomeMult: 1.0, costMult: 0 },
-    { stage: 2, title: 'Continental Coverage', incomeMult: 3.5, costMult: 10.0 },
-    { stage: 3, title: 'Global Logistics Hub', incomeMult: 12.0, costMult: 80.0 },
-    { stage: 4, title: 'International Icon', incomeMult: 45.0, costMult: 500.0 },
-    { stage: 5, title: 'Worldwide Presence', incomeMult: 160.0, costMult: 3000.0 },
-    { stage: 6, title: 'Global Disruptor', incomeMult: 600.0, costMult: 20000.0 },
-    { stage: 7, title: 'Market Hegemon', incomeMult: 2500.0, costMult: 150000.0 },
-    { stage: 8, title: 'Economic Force', incomeMult: 12000.0, costMult: 1200000.0 },
-    { stage: 9, title: 'World Titan', incomeMult: 60000.0, costMult: 10000000.0 },
-    { stage: 10, title: 'Supreme Tycoon Empire', incomeMult: 350000.0, costMult: 100000000.0 }
+    { stage: 2, title: 'Continental Coverage', incomeMult: 1.25, costMult: 1.5 },
+    { stage: 3, title: 'Global Logistics Hub', incomeMult: 1.6, costMult: 4.0 },
+    { stage: 4, title: 'International Icon', incomeMult: 2.1, costMult: 10.0 },
+    { stage: 5, title: 'Worldwide Presence', incomeMult: 2.8, costMult: 25.0 },
+    { stage: 6, title: 'Global Disruptor', incomeMult: 3.8, costMult: 60.0 },
+    { stage: 7, title: 'Market Hegemon', incomeMult: 5.2, costMult: 150.0 },
+    { stage: 8, title: 'Economic Force', incomeMult: 7.0, costMult: 350.0 },
+    { stage: 9, title: 'World Titan', incomeMult: 10.0, costMult: 700.0 },
+    { stage: 10, title: 'Supreme Tycoon Empire', incomeMult: 15.0, costMult: 1000.0 }
 ];
 
 const gameState = {
@@ -145,7 +147,7 @@ const gameState = {
     month: 1,
     day: 1,
     daysElapsed: 0,
-    cash: 5000000,
+    cash: 500,
     debt: 0,
     monthlyIncome: 0,
     monthlyExpenses: 0,
@@ -155,7 +157,7 @@ const gameState = {
     dayAccumulator: 0,
     tapLevel: 1,
     tapValue: 1,
-    upgradeCost: 150,
+    upgradeCost: 75,
     eventLog: [],
     warnings: [],
     needsUIRender: true,
@@ -167,7 +169,7 @@ gameState.activeContracts = [];
 gameState.portfolio = {};
 gameState.ownedItems = ['family_home'];
 gameState.activeBusinesses = [];
-gameState.netWorth = 50000;
+gameState.netWorth = 500;
 gameState.passiveIncome = 0;
 gameState.businessProfit = 0;
 gameState.businessTax = 0;
@@ -197,13 +199,67 @@ function clamp(value, min, max) {
 }
 
 function formatMoney(value) {
-    const rounded = Math.round(value);
-    return `$${rounded.toLocaleString()}`;
+    const numericValue = Number.isFinite(value) ? value : 0;
+    const rounded = Math.round(numericValue);
+    const absValue = Math.abs(numericValue);
+    const sign = numericValue < 0 ? '-' : '';
+    const units = [
+        { threshold: 1_000_000_000_000, suffix: 'T' },
+        { threshold: 1_000_000_000, suffix: 'B' },
+        { threshold: 1_000_000, suffix: 'M' },
+        { threshold: 1_000, suffix: 'K' }
+    ];
+    const unit = absValue >= 10_000 ? units.find((entry) => absValue >= entry.threshold) : null;
+
+    if (!unit) {
+        const formatted = absValue < 100 && !Number.isInteger(absValue)
+            ? absValue.toFixed(2).replace(/\.0+$|(\.\d*[1-9])0+$/, '$1')
+            : Math.round(absValue).toLocaleString();
+        return `${sign}$${formatted}`;
+    }
+
+    const scaled = absValue / unit.threshold;
+    const formatted = scaled >= 100 ? scaled.toFixed(0) : scaled >= 10 ? scaled.toFixed(1) : scaled.toFixed(2);
+    return `${sign}$${formatted.replace(/\.0+$|(\.\d*[1-9])0+$/, '$1')}${unit.suffix}`;
 }
 
 function formatSignedMoney(value) {
     const sign = value >= 0 ? '+' : '-';
     return `${sign}${formatMoney(Math.abs(value))}`;
+}
+
+function formatDuration(seconds) {
+    if (!Number.isFinite(seconds) || seconds <= 0) return '0s';
+    if (seconds < 60) return `${Math.ceil(seconds)}s`;
+
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = Math.ceil(seconds % 60);
+    if (minutes < 60) return `${minutes}m ${remainingSeconds}s`;
+
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
+    if (hours < 24) return `${hours}h ${remainingMinutes}m`;
+
+    return `${(seconds / 86400).toFixed(1)}d`;
+}
+
+function getBusinessBreakEvenInfo(biz) {
+    const capitalInvested = biz.capitalization || 0;
+    const earned = biz.earningsAllTime || 0;
+    const profit = earned - capitalInvested;
+    const remaining = Math.max(0, capitalInvested - earned);
+    const roiPercent = capitalInvested > 0 ? (earned / capitalInvested) * 100 : 0;
+    const paybackSeconds = remaining > 0 && biz.incomePerHour > 0 ? remaining / biz.incomePerHour : 0;
+
+    return {
+        capitalInvested,
+        earned,
+        profit,
+        remaining,
+        roiPercent,
+        paybackSeconds,
+        isProfitable: earned >= capitalInvested
+    };
 }
 
 function setText(element, text) {
@@ -1320,6 +1376,16 @@ function renderBusinessFlow() {
             else if (biz.shopTypeId.includes('it_')) { icon = 'monitor'; iconBg = 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)'; }
             else if (biz.shopTypeId.includes('bank')) { icon = 'landmark'; iconBg = 'linear-gradient(135deg, #94a3b8 0%, #64748b 100%)'; }
 
+            const breakEven = getBusinessBreakEvenInfo(biz);
+            const roiColor = breakEven.isProfitable ? '#16a34a' : '#d97706';
+            const roiBg = breakEven.isProfitable ? '#f0fdf4' : '#fffbeb';
+            const roiBorder = breakEven.isProfitable ? 'rgba(22, 163, 74, 0.18)' : 'rgba(217, 119, 6, 0.18)';
+            const roiStatus = breakEven.isProfitable ? 'Profitable' : 'Not yet';
+            const roiHeadline = breakEven.isProfitable
+                ? `${formatSignedMoney(breakEven.profit)} profit`
+                : `${formatMoney(breakEven.remaining)} to break even`;
+            const roiEta = breakEven.isProfitable ? 'Paid back' : `ETA ${formatDuration(breakEven.paybackSeconds)}`;
+
             setHTML(elements.miniMartPanel, `
                 <div style="display: flex; align-items: center; gap: 12px; margin: 16px 0 20px 0;">
                     <button class="action-btn" data-action="closeBusinessPanel" style="padding: 8px; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: none; background: #f1f5f9; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
@@ -1358,6 +1424,21 @@ function renderBusinessFlow() {
                     <div class="glass-card" style="padding: 16px; display: flex; flex-direction: column; gap: 4px; background: white; border: 1px solid rgba(0,0,0,0.03);">
                         <span style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Revenue / sec</span>
                         <strong style="font-size: 17px; font-weight: 800; color: var(--brand-primary);">${formatMoney(biz.incomePerHour)}</strong>
+                    </div>
+                </div>
+
+                <div class="glass-card" style="padding: 18px; margin-bottom: 20px; background: ${roiBg}; border: 1px solid ${roiBorder};">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px;">
+                        <span style="font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px;">Break-even</span>
+                        <span style="font-size: 11px; font-weight: 800; color: ${roiColor}; text-transform: uppercase; letter-spacing: 0.6px;">${roiStatus}</span>
+                    </div>
+                    <strong style="display: block; font-size: 22px; font-weight: 900; color: ${roiColor}; line-height: 1.1;">${roiHeadline}</strong>
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: 12px; font-weight: 700; color: var(--text-secondary);">
+                        <span>Earned ${formatMoney(breakEven.earned)} / ${formatMoney(breakEven.capitalInvested)} invested</span>
+                        <span>${roiEta}</span>
+                    </div>
+                    <div style="height: 6px; background: rgba(0,0,0,0.08); border-radius: 999px; overflow: hidden; margin-top: 12px;">
+                        <div style="height: 100%; width: ${Math.min(100, breakEven.roiPercent)}%; background: ${roiColor}; border-radius: 999px;"></div>
                     </div>
                 </div>
 
@@ -1530,6 +1611,14 @@ function gameLoop(currentTime) {
 
         if (totalNetPerSec > 0) {
             gameState.cash += (totalNetPerSec * delta) / 1000;
+            gameState.activeBusinesses.forEach((biz) => {
+                if (!biz.earningsAllTime) biz.earningsAllTime = 0;
+                biz.earningsAllTime += ((biz.incomePerHour || 0) * delta) / 1000;
+            });
+
+            if (gameState.activeBusinessPanel === 'detail') {
+                gameState.needsUIRender = true;
+            }
         }
 
         gameState.dayAccumulator += delta * gameState.speed;
@@ -1610,8 +1699,8 @@ function setupClicker() {
             if (gameState.cash >= gameState.upgradeCost) {
                 gameState.cash -= gameState.upgradeCost;
                 gameState.tapLevel++;
-                gameState.tapValue = Math.round(gameState.tapValue * 2.0);
-                gameState.upgradeCost = Math.round(gameState.upgradeCost * 2.2);
+                gameState.tapValue = Number((gameState.tapValue * CLICKER_VALUE_MULTIPLIER).toFixed(2));
+                gameState.upgradeCost = Math.round(gameState.upgradeCost * CLICKER_COST_MULTIPLIER);
 
                 const nextTier = TIER_NAMES[gameState.tapLevel - 1] || "Elite";
                 addEvent(`Clicker upgraded to ${nextTier}!`);
