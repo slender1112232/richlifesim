@@ -78,6 +78,19 @@ const SHOP_TYPES = [
     { id: 'large_chain', title: 'Large chain of shops', openingCost: 54999, stage: 3, category: 'Large chain', capitalization: 54999, incomePerHour: 1240.75 }
 ];
 
+const MINI_MART_STAGES = [
+    { stage: 1, title: 'Street Stall', incomeMult: 1.0, costMult: 1.0 },
+    { stage: 2, title: 'Corner Shop', incomeMult: 2.2, costMult: 2.5 },
+    { stage: 3, title: 'Community Mart', incomeMult: 4.8, costMult: 6.0 },
+    { stage: 4, title: 'Standard Mini Mart', incomeMult: 10.5, costMult: 15.0 },
+    { stage: 5, title: 'Premium Boutique', incomeMult: 22.0, costMult: 35.0 },
+    { stage: 6, title: 'Superette', incomeMult: 45.0, costMult: 80.0 },
+    { stage: 7, title: 'Flagship Store', incomeMult: 90.0, costMult: 180.0 },
+    { stage: 8, title: 'Regional Hub', incomeMult: 180.0, costMult: 400.0 },
+    { stage: 9, title: 'Metropolitan Mart', incomeMult: 360.0, costMult: 900.0 },
+    { stage: 10, title: 'Empire Hypermarket', incomeMult: 800.0, costMult: 2000.0 }
+];
+
 const gameState = {
     age: 18,
     year: 1,
@@ -96,7 +109,8 @@ const gameState = {
     tapValue: 10,
     upgradeCost: 2000,
     eventLog: [],
-    warnings: []
+    warnings: [],
+    needsUIRender: true
 };
 
 gameState.currentJobId = null;
@@ -190,11 +204,11 @@ function formatRequirements(requirements = {}) {
 }
 
 function formatMissingRequirements(requirements = {}) {
-    const missing = Object.entries(requirements).filter(([skill, requiredValue]) => {
-        return (gameState.skills[skill] || 0) < requiredValue;
-    });
-
     return '';
+}
+
+function getShopType(shopTypeId = gameState.selectedShopTypeId) {
+    return SHOP_TYPES.find((shopType) => shopType.id === shopTypeId) || SHOP_TYPES[0];
 }
 
 function getRetirementProjection() {
@@ -303,12 +317,34 @@ function getGameSnapshot() {
     };
 }
 
-function addEvent(message) {
+function addEvent(message, type = 'info') {
     gameState.eventLog.unshift({
         date: `Y${gameState.year} M${gameState.month} D${gameState.day}`,
         message
     });
     gameState.eventLog = gameState.eventLog.slice(0, MAX_LOG_ENTRIES);
+    showNotification(message, type);
+}
+
+function showNotification(message, type) {
+    if (!elements.notificationContainer) return;
+    
+    const el = document.createElement('div');
+    el.className = `notification ${type}`;
+    el.innerHTML = `
+        <i data-lucide="${type === 'warning' ? 'alert-circle' : 'info'}"></i>
+        <span>${escapeHTML(message)}</span>
+    `;
+    
+    elements.notificationContainer.appendChild(el);
+    
+    if (window.lucide) {
+        window.lucide.createIcons();
+    }
+    
+    setTimeout(() => {
+        el.remove();
+    }, 3000);
 }
 function cacheElements() {
     elements.balance = document.getElementById('balance');
@@ -336,6 +372,7 @@ function cacheElements() {
     elements.upgradeTier = document.getElementById('upgrade-tier');
     elements.upgradeCostLabel = document.getElementById('upgrade-cost-label');
     elements.upgradeBtnText = document.getElementById('upgrade-btn-text');
+    elements.notificationContainer = document.getElementById('notification-container');
 }
 
 function updateWarnings() {
@@ -398,9 +435,6 @@ function processMonthlySettlement() {
     recalculateDerivedValues();
     const debtInterest = gameState.debt > 0 ? Math.ceil(gameState.debt * 0.03) : 0;
 
-    gameState.cash += gameState.monthlyIncome;
-    addEvent(`Monthly income received: ${formatMoney(gameState.monthlyIncome)}.`);
-
     gameState.cash -= gameState.monthlyExpenses;
     addEvent(`Monthly bills paid: ${formatMoney(gameState.monthlyExpenses)}.`);
 
@@ -417,8 +451,6 @@ function processMonthlySettlement() {
     }
 
     gameState.monthlyCashflow = gameState.monthlyIncome - gameState.monthlyExpenses - debtInterest;
-    applyMonthlyInvestmentReturns();
-    applyMonthlyBusinessSkill();
     recalculateDerivedValues();
     addEvent(`New month started: Y${gameState.year} M${gameState.month}.`);
 }
@@ -436,6 +468,7 @@ function applyJob(jobId) {
     gameState.currentJobId = job.id;
     recalculateDerivedValues();
     addEvent(`Started main job: ${job.title}.`);
+    gameState.needsUIRender = true;
     render();
     return { ok: true, message: `Started ${job.title}.` };
 }
@@ -460,7 +493,8 @@ function buyInvestment(assetId) {
         return { ok: false, message: 'Ownership limit reached.' };
     }
     if (gameState.cash < asset.price) {
-        addEvent(`Not enough cash to buy ${asset.title}.`);
+        addEvent(`Not enough cash to buy ${asset.title}.`, 'warning');
+        gameState.needsUIRender = true;
         render();
         return { ok: false, message: 'Not enough cash.' };
     }
@@ -517,7 +551,8 @@ function startBusiness(businessId) {
         return { ok: false, message: 'Business already active.' };
     }
     if (gameState.cash < business.startupCost) {
-        addEvent(`Not enough cash to start ${business.title}.`);
+        addEvent(`Not enough cash to start ${business.title}.`, 'warning');
+        gameState.needsUIRender = true;
         render();
         return { ok: false, message: 'Not enough cash.' };
     }
@@ -527,6 +562,7 @@ function startBusiness(businessId) {
     gameState.energy = clamp(gameState.energy - business.stress, 0, 100);
     recalculateDerivedValues();
     addEvent(`Started business: ${business.title}.`);
+    gameState.needsUIRender = true;
     render();
     return { ok: true, message: `Started ${business.title}.` };
 }
@@ -534,19 +570,20 @@ function startBusiness(businessId) {
 function openMiniMart() {
     if (!gameState.miniMart.isCreated) {
         gameState.activeBusinessPanel = 'business_category';
-        showStatus('Choose a shop category first.');
+        gameState.needsUIRender = true;
         render();
         return { ok: true, message: 'Choose a shop category first.' };
     }
 
     gameState.activeBusinessPanel = 'mini_mart_detail';
-    showStatus('Opened Mini Mart dashboard.');
+    gameState.needsUIRender = true;
     render();
     return { ok: true, message: 'Opened Mini Mart dashboard.' };
 }
 
 function closeBusinessPanel() {
     gameState.activeBusinessPanel = 'business_home';
+    gameState.needsUIRender = true;
     render();
     return { ok: true, message: 'Returned to business dashboard.' };
 }
@@ -557,6 +594,7 @@ function miniMartPlaceholder() {
 
 function openBusinessCategory() {
     gameState.activeBusinessPanel = 'business_category';
+    gameState.needsUIRender = true;
     render();
     return { ok: true, message: 'Choose a new business category.' };
 }
@@ -564,6 +602,7 @@ function openBusinessCategory() {
 function selectBusinessCategory(categoryId) {
     gameState.selectedBusinessCategory = categoryId || 'mini_mart';
     gameState.activeBusinessPanel = 'business_shop_type';
+    gameState.needsUIRender = true;
     render();
     return { ok: true, message: 'Choose the type of shop.' };
 }
@@ -571,6 +610,7 @@ function selectBusinessCategory(categoryId) {
 function selectShopType(shopTypeId) {
     gameState.selectedShopTypeId = shopTypeId;
     gameState.activeBusinessPanel = 'business_name';
+    gameState.needsUIRender = true;
     render();
     return { ok: true, message: 'Enter shop name.' };
 }
@@ -603,9 +643,41 @@ function confirmMiniMartBusiness() {
 
     recalculateDerivedValues();
     gameState.activeBusinessPanel = 'mini_mart_detail';
-    showStatus(`Started ${name}.`);
+    gameState.needsUIRender = true;
     render();
     return { ok: true, message: `Started ${name}.` };
+}
+
+function upgradeMiniMart() {
+    const miniMart = gameState.miniMart;
+    if (miniMart.stage >= 10) return { ok: false, message: 'Max level reached.' };
+
+    const shopType = getShopType(miniMart.shopTypeId);
+    const nextStage = MINI_MART_STAGES[miniMart.stage]; 
+    const upgradeCost = Math.round(shopType.openingCost * nextStage.costMult * 0.4); 
+
+    if (gameState.cash < upgradeCost) {
+        addEvent(`Need ${formatMoney(upgradeCost)} to upgrade ${miniMart.name}.`, 'warning');
+        gameState.needsUIRender = true;
+        render();
+        return { ok: false, message: `Need ${formatMoney(upgradeCost)} to upgrade.` };
+    }
+
+    gameState.cash -= upgradeCost;
+    miniMart.stage++;
+    miniMart.incomePerHour = Math.round(shopType.incomePerHour * nextStage.incomeMult);
+    miniMart.capitalization += upgradeCost;
+
+    addEvent(`Upgraded ${miniMart.name} to ${nextStage.title}!`);
+    recalculateDerivedValues();
+    gameState.needsUIRender = true;
+    render();
+    
+    if (window.navigator.vibrate) {
+        window.navigator.vibrate([40, 60, 40]);
+    }
+    
+    return { ok: true, message: `Upgraded to Stage ${miniMart.stage}.` };
 }
 
 function processActiveContracts() {
@@ -862,7 +934,7 @@ function renderBusinessHome() {
                     <span><i data-lucide="bar-chart-3"></i>${gameState.miniMart.stage} of 10</span>
                     <span><i data-lucide="clock"></i>0 h. 18 min.</span>
                 </div>
-                <strong>${formatMoney(gameState.miniMart.incomePerHour)} <span>per hour</span></strong>
+                <strong>${formatMoney(gameState.miniMart.incomePerHour)} <span>per second</span></strong>
             </div>
             <div class="business-chevron"><i data-lucide="chevron-right"></i></div>
         </div>
@@ -873,7 +945,7 @@ function renderBusinessHome() {
             <h2 class="business-screen-title">Business</h2>
             <div class="business-income-card glass-card">
                 <strong>${formatMoney(incomePerHour)}</strong>
-                <span>Total income per hour</span>
+                <span>Total income per second</span>
                 <div class="business-boost-row">
                     <i data-lucide="badge-dollar-sign"></i>
                     <span>Raise income bonus coming later</span>
@@ -957,31 +1029,57 @@ function renderMiniMartDetail() {
                 ${renderBusinessBackButton('closeBusinessPanel')}
                 <button class="business-icon-btn" type="button" data-action="miniMartPlaceholder"><i data-lucide="pencil"></i></button>
             </div>
+            
             <div class="business-detail-brand">
                 <div class="business-category-icon shop"><i data-lucide="shopping-basket"></i></div>
                 <h2>${escapeHTML(miniMart.name)}</h2>
+                <p>Stage ${miniMart.stage} • ${miniMart.category}</p>
             </div>
+
             <div class="business-metric-card glass-card large">
                 <span>Earnings all time</span>
                 <strong>${formatMoney(miniMart.earningsAllTime)}</strong>
             </div>
-            <div class="business-metric-card glass-card">
-                <span>Capitalization</span>
-                <strong>${formatMoney(miniMart.capitalization)}</strong>
+
+            <div class="business-metric-grid">
+                <div class="business-metric-card glass-card">
+                    <span>Capitalization</span>
+                    <strong>${formatMoney(miniMart.capitalization)}</strong>
+                </div>
+                <div class="business-metric-card glass-card">
+                    <span>Income/s</span>
+                    <strong>${formatMoney(miniMart.incomePerHour)}</strong>
+                </div>
+                <div class="business-metric-card glass-card">
+                    <span>Tax/s</span>
+                    <strong>${formatMoney(taxPerHour)}</strong>
+                </div>
+                <div class="business-metric-card glass-card">
+                    <span>Net/s</span>
+                    <strong>${formatMoney(miniMart.incomePerHour - taxPerHour)}</strong>
+                </div>
             </div>
-            <div class="business-metric-card glass-card">
-                <span>Income per hour</span>
-                <strong>${formatMoney(miniMart.incomePerHour)}</strong>
+
+            <div class="business-upgrade-section">
+                ${miniMart.stage < 10 ? `
+                    <div class="business-upgrade-card glass-card">
+                        <div class="upgrade-header">
+                            <span>Next: ${MINI_MART_STAGES[miniMart.stage].title}</span>
+                            <strong>+${formatMoney(Math.round(getShopType(miniMart.shopTypeId).incomePerHour * (MINI_MART_STAGES[miniMart.stage].incomeMult - MINI_MART_STAGES[miniMart.stage-1].incomeMult)))}/s</strong>
+                        </div>
+                        <button class="business-primary-btn wide" type="button" data-action="upgradeMiniMart">
+                            Upgrade for ${formatMoney(Math.round(getShopType(miniMart.shopTypeId).openingCost * MINI_MART_STAGES[miniMart.stage].costMult * 0.4))}
+                        </button>
+                    </div>
+                ` : '<div class="max-level-badge">Max Level Reached</div>'}
             </div>
-            <div class="business-divider"></div>
-            <h3 class="business-subtitle">Tax information</h3>
-            <div class="business-metric-card glass-card">
-                <span>Tax per hour</span>
-                <strong>${formatMoney(taxPerHour)}</strong>
+
+            <p class="business-close-note">Closing returns 30% or 100% (Instant) of capitalization.</p>
+            
+            <div class="business-footer-actions">
+                <button class="business-danger-outline" type="button" data-action="miniMartPlaceholder">Close (30%)</button>
+                <button class="business-danger-fill" type="button" data-action="miniMartPlaceholder">Instant (100%)</button>
             </div>
-            <p class="business-close-note">At the closing of the business you will be refunded 30% of the capitalization.</p>
-            <button class="business-danger-outline" type="button" data-action="miniMartPlaceholder">Close the business (+30%)</button>
-            <button class="business-danger-fill" type="button" data-action="miniMartPlaceholder">Close the business (+100%)</button>
         </div>
     `);
 }
@@ -995,6 +1093,9 @@ function renderBusinessFlow() {
     }
     if (elements.miniMartPanel) {
         elements.miniMartPanel.classList.toggle('active', !isHome);
+    }
+    if (elements.appContainer) {
+        elements.appContainer.classList.toggle('hide-nav', !isHome);
     }
 
     if (isHome) {
@@ -1026,47 +1127,56 @@ function render() {
     const currentJob = getCurrentJob();
     const hourlyRate = currentJob ? Math.round(currentJob.salary / 160) : 0;
 
+    // 1. Fast Balance Updates (Always run)
     if (elements.balance) elements.balance.textContent = formatMoney(gameState.cash);
 
     if (elements.cashflowLabel) {
-        elements.cashflowLabel.textContent = `${formatSignedMoney(gameState.monthlyCashflow)}/mo`;
+        const jobIncomePerSec = hourlyRate; 
+        const businessNetPerSec = getTotalBusinessIncomePerHour() * 0.95;
+        const totalNetPerSec = jobIncomePerSec + businessNetPerSec;
+        elements.cashflowLabel.textContent = `+${formatMoney(totalNetPerSec)}/s`;
     }
 
-    setText(elements.earningsRate, `${formatMoney(hourlyRate)}/hr`);
-    setText(elements.portfolioValue, formatMoney(getPortfolioValue()));
-    setText(elements.totalExpenses, formatMoney(gameState.monthlyExpenses));
-    setText(elements.businessProfit, `${formatSignedMoney(gameState.businessProfit)}/mo`);
-    setText(elements.earningsSub, `${currentJob ? currentJob.title : 'Unemployed'} | ${gameState.activeContracts.length} active contracts`);
-    setText(elements.investingSub, `Passive Income: ${formatMoney(gameState.passiveIncome)}/mo`);
-    setText(elements.itemsSub, `${gameState.ownedItems.length} owned | Item costs ${formatMoney(getItemMonthlyCost())}/mo`);
-    setText(elements.businessSub, `${gameState.activeBusinesses.length} active businesses`);
-    renderDynamicSections();
+    // 2. Slow UI Updates (Only when needed)
+    if (gameState.needsUIRender) {
+        setText(elements.earningsRate, `${formatMoney(hourlyRate)}/hr`);
+        setText(elements.portfolioValue, formatMoney(getPortfolioValue()));
+        setText(elements.totalExpenses, formatMoney(gameState.monthlyExpenses));
+        setText(elements.businessProfit, `${formatSignedMoney(gameState.businessProfit)}/mo`);
+        setText(elements.earningsSub, `${currentJob ? currentJob.title : 'Unemployed'} | ${gameState.activeContracts.length} active contracts`);
+        setText(elements.investingSub, `Passive Income: ${formatMoney(gameState.passiveIncome)}/mo`);
+        setText(elements.itemsSub, `${gameState.ownedItems.length} owned | Item costs ${formatMoney(getItemMonthlyCost())}/mo`);
+        setText(elements.businessSub, `${gameState.activeBusinesses.length} active businesses`);
+        
+        renderDynamicSections();
 
+        if (elements.clickZone) {
+            const progress = Math.min(100, (gameState.cash / gameState.upgradeCost) * 100);
+            if (elements.upgradeFill) elements.upgradeFill.style.width = `${progress}%`;
+            
+            const tierName = TIER_NAMES[gameState.tapLevel - 1] || "Elite";
+            if (elements.upgradeTier) elements.upgradeTier.textContent = `${tierName} • Tap: ${formatMoney(gameState.tapValue)}`;
+            if (elements.upgradeCostLabel) elements.upgradeCostLabel.textContent = `Progress`;
+            
+            if (elements.upgradeBtnText) {
+                elements.upgradeBtnText.textContent = `Level Up (${formatMoney(gameState.upgradeCost)})`;
+            }
+            
+            if (elements.upgradeBtn) {
+                elements.upgradeBtn.disabled = gameState.cash < gameState.upgradeCost;
+            }
+        }
+
+        if (window.lucide) {
+            window.lucide.createIcons();
+        }
+
+        gameState.needsUIRender = false;
+    }
 
     window.dispatchEvent(new CustomEvent('richlifesim:update', {
         detail: getGameSnapshot()
     }));
-
-    if (elements.clickZone) {
-        const progress = Math.min(100, (gameState.cash / gameState.upgradeCost) * 100);
-        if (elements.upgradeFill) elements.upgradeFill.style.width = `${progress}%`;
-        
-        const tierName = TIER_NAMES[gameState.tapLevel - 1] || "Elite";
-        if (elements.upgradeTier) elements.upgradeTier.textContent = `${tierName} • Tap: ${formatMoney(gameState.tapValue)}`;
-        if (elements.upgradeCostLabel) elements.upgradeCostLabel.textContent = `Progress`;
-        
-        if (elements.upgradeBtnText) {
-            elements.upgradeBtnText.textContent = `Level Up (${formatMoney(gameState.upgradeCost)})`;
-        }
-        
-        if (elements.upgradeBtn) {
-            elements.upgradeBtn.disabled = gameState.cash < gameState.upgradeCost;
-        }
-    }
-
-    if (window.lucide) {
-        window.lucide.createIcons();
-    }
 }
 
 function gameLoop(currentTime) {
@@ -1074,6 +1184,16 @@ function gameLoop(currentTime) {
     lastFrameTime = currentTime;
 
     if (!gameState.isPaused) {
+        // Real-time income addition (Job + Business)
+        const currentJob = getCurrentJob();
+        const hourlyRate = currentJob ? Math.round(currentJob.salary / 160) : 0;
+        const businessNetPerSec = getTotalBusinessIncomePerHour() * 0.95;
+        const totalNetPerSec = hourlyRate + businessNetPerSec;
+        
+        if (totalNetPerSec > 0) {
+            gameState.cash += (totalNetPerSec * delta) / 1000;
+        }
+
         gameState.dayAccumulator += delta * gameState.speed;
         let didProcessTick = false;
 
@@ -1083,7 +1203,12 @@ function gameLoop(currentTime) {
             didProcessTick = true;
         }
 
+        // Always render if we have passive income to show balance increasing
         if (didProcessTick) {
+            gameState.needsUIRender = true;
+        }
+        
+        if (didProcessTick || totalNetPerSec > 0) {
             render();
         }
     }
@@ -1227,6 +1352,8 @@ function setupActionControls() {
             'select-shop-type': selectShopType,
             confirmMiniMartBusiness,
             'confirm-mini-mart-business': confirmMiniMartBusiness,
+            upgradeMiniMart,
+            'upgrade-mini-mart': upgradeMiniMart,
             miniMartPlaceholder,
             'mini-mart-placeholder': miniMartPlaceholder
         };
