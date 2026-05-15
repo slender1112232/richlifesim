@@ -105,66 +105,118 @@ h3,
     margin-top: 4px;
 }
 
-.life-controls {
-    margin-bottom: 24px;
-    padding: 16px;
+/* Life Status Panel */
+.life-status-panel {
+    margin: 0 auto 24px auto;
+    padding: 14px 20px;
     display: flex;
-    flex-direction: column;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 16px;
+    border: 1px solid var(--card-border);
+}
+
+.status-header {
+    display: flex;
     align-items: center;
-    gap: 12px;
-}
-
-.time-display {
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--text-secondary);
-}
-
-.time-control-panel {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding: 8px 12px;
-    border-radius: 20px;
-    background: rgba(255, 255, 255, 0.02);
-}
-
-.time-info {
-    display: flex;
-    flex-direction: column;
-}
-
-.time-label {
-    font-size: 11px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: var(--text-secondary);
-}
-
-.cashflow-pill {
+    gap: 10px;
     font-size: 13px;
     font-weight: 700;
-    color: var(--accent-gold);
-    margin-top: 1px;
+    color: var(--text-primary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
 }
 
-.speed-controls {
+.status-header svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Profile Stats Grid Redesign */
+.profile-stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.stat-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 12px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.stat-icon {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    flex-shrink: 0;
+}
+
+.stat-icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.stat-icon.health { color: #ff4d4d; background: rgba(255, 77, 77, 0.1); }
+.stat-icon.happiness { color: #ffcc00; background: rgba(255, 204, 0, 0.1); }
+.stat-icon.energy { color: #00d2ff; background: rgba(0, 210, 255, 0.1); }
+.stat-icon.reputation { color: var(--accent-gold); background: rgba(212, 175, 55, 0.1); }
+
+.stat-info {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.stat-label {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+}
+
+.stat-value-row {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
 }
 
-.control-divider {
-    width: 1px;
-    height: 16px;
-    background: var(--card-border);
-    margin: 0 4px;
+.stat-progress-bar {
+    flex-grow: 1;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 3px;
+    overflow: hidden;
 }
 
-.speed-btn,
-.pause-btn,
+.stat-fill {
+    height: 100%;
+    background: var(--accent-gold);
+    transition: width 0.4s ease-out;
+}
+
+.stat-fill.health { background: #ff4d4d; box-shadow: 0 0 10px rgba(255, 77, 77, 0.3); }
+.stat-fill.happiness { background: #ffcc00; box-shadow: 0 0 10px rgba(255, 204, 0, 0.3); }
+.stat-fill.energy { background: #00d2ff; box-shadow: 0 0 10px rgba(0, 210, 255, 0.3); }
+.stat-fill.gold { background: var(--accent-gold); box-shadow: 0 0 10px var(--accent-gold-glow); }
+
+.stat-value-row span {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text-primary);
+    min-width: 20px;
+    text-align: right;
+}
+
 .action-btn {
     color: var(--text-primary);
     cursor: pointer;
@@ -172,39 +224,24 @@ h3,
     transition: var(--transition-smooth);
     border: none;
     outline: none;
-}
-
-.speed-btn {
-    font-size: 10px;
-    width: 28px;
-    height: 28px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
+    padding: 8px 16px;
+    border-radius: 12px;
     background: rgba(255, 255, 255, 0.05);
-    border: 1px solid transparent;
+    border: 1px solid var(--card-border);
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
 }
 
-.pause-btn {
-    width: 32px;
-    height: 32px;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
+.action-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.action-btn.active {
     background: var(--accent-gold);
     color: #0a0a0c;
-}
-
-.speed-btn.active {
-    background: rgba(212, 175, 55, 0.15);
-    color: var(--accent-gold);
-    border-color: rgba(212, 175, 55, 0.3);
-}
-
-.pause-btn svg {
-    width: 14px;
-    height: 14px;
-    stroke-width: 3px;
+    border-color: var(--accent-gold);
 }
 
 /* Phase 2 UI Components */

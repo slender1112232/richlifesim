@@ -79,17 +79,6 @@ const gameState = {
     monthlyIncome: 900,
     monthlyExpenses: 650,
     monthlyCashflow: 250,
-    health: 85,
-    energy: 90,
-    happiness: 60,
-    reputation: 10,
-    skills: {
-        professional: 0,
-        business: 0,
-        finance: 0,
-        social: 0,
-        discipline: 0
-    },
     isPaused: false,
     speed: 1,
     dayAccumulator: 0,
@@ -175,9 +164,7 @@ function getOwnedItems() {
 }
 
 function canMeetRequirements(requirements = {}) {
-    return Object.entries(requirements).every(([skill, requiredValue]) => {
-        return (gameState.skills[skill] || 0) >= requiredValue;
-    });
+    return true;
 }
 
 function formatRequirements(requirements = {}) {
@@ -194,10 +181,7 @@ function formatMissingRequirements(requirements = {}) {
         return (gameState.skills[skill] || 0) < requiredValue;
     });
 
-    if (!missing.length) return '';
-    return missing
-        .map(([skill, requiredValue]) => `${skill} skill ${requiredValue}`)
-        .join(', ');
+    return '';
 }
 
 function getRetirementProjection() {
@@ -272,7 +256,6 @@ function getGameSnapshot() {
 
     return {
         time: {
-            age: gameState.age,
             year: gameState.year,
             month: gameState.month,
             day: gameState.day,
@@ -289,13 +272,6 @@ function getGameSnapshot() {
             portfolioValue: Math.round(getPortfolioValue()),
             businessProfit: Math.round(gameState.businessProfit)
         },
-        stats: {
-            health: Math.round(gameState.health),
-            energy: Math.round(gameState.energy),
-            happiness: Math.round(gameState.happiness),
-            reputation: Math.round(gameState.reputation)
-        },
-        skills: { ...gameState.skills },
         earnings: {
             currentJob,
             activeContracts: gameState.activeContracts.map((contract) => ({ ...contract }))
@@ -325,28 +301,7 @@ function addEvent(message) {
 function cacheElements() {
     elements.balance = document.getElementById('balance');
     elements.appContainer = document.querySelector('.app-container');
-    elements.healthFill = document.getElementById('health-fill');
-    elements.happinessFill = document.getElementById('happiness-fill');
-    elements.energyFill = document.getElementById('energy-fill');
-    elements.reputationFill = document.getElementById('reputation-fill');
-    elements.healthValue = document.getElementById('health-value');
-    elements.happinessValue = document.getElementById('happiness-value');
-    elements.energyValue = document.getElementById('energy-value');
-    elements.reputationValue = document.getElementById('reputation-value');
-    elements.timeLabel = document.getElementById('time-label');
-    elements.cashflowLabel = document.getElementById('cashflow-label');
-    elements.profileSummary = document.getElementById('profile-summary');
-    elements.earningsRate = document.getElementById('earnings-rate');
-    elements.portfolioValue = document.getElementById('portfolio-value');
-    elements.totalExpenses = document.getElementById('total-expenses');
     elements.businessProfit = document.getElementById('business-profit');
-    elements.retirementPercent = document.getElementById('retirement-percent');
-    elements.retirementFill = document.getElementById('retirement-fill');
-    elements.earningsSub = document.getElementById('earnings-sub');
-    elements.investingSub = document.getElementById('investing-sub');
-    elements.itemsSub = document.getElementById('items-sub');
-    elements.businessSub = document.getElementById('business-sub');
-    elements.endingProjection = document.getElementById('ending-projection');
     elements.mainJobsList = document.getElementById('main-jobs-list');
     elements.freelanceList = document.getElementById('freelance-list');
     elements.activeContractsList = document.getElementById('active-contracts-list');
@@ -359,9 +314,6 @@ function cacheElements() {
     elements.businessOverview = document.getElementById('business-overview');
     elements.businessList = document.getElementById('business-list');
     elements.miniMartPanel = document.getElementById('mini-mart-panel');
-    elements.skillGrid = document.getElementById('skill-grid');
-    elements.speedButtons = document.querySelectorAll('.speed-btn');
-    elements.pauseBtn = document.getElementById('pause-btn');
 }
 
 function updateWarnings() {
@@ -373,14 +325,6 @@ function updateWarnings() {
 
     if (gameState.debt > Math.max(gameState.cash + gameState.monthlyIncome, 1)) {
         warnings.push({ type: 'debt', label: 'Debt Spiral' });
-    }
-
-    if (gameState.energy < 25 || gameState.happiness < 25) {
-        warnings.push({ type: 'burnout', label: 'Burnout Risk' });
-    }
-
-    if (gameState.health < 35) {
-        warnings.push({ type: 'health', label: 'Health Risk' });
     }
 
     gameState.warnings = warnings;
@@ -468,7 +412,6 @@ function applyJob(jobId) {
     }
 
     gameState.currentJobId = job.id;
-    gameState.reputation = clamp(gameState.reputation + 0.5, 0, 100);
     recalculateDerivedValues();
     addEvent(`Started main job: ${job.title}.`);
     render();
@@ -478,23 +421,6 @@ function applyJob(jobId) {
 function acceptContract(contractId) {
     const contract = findById(FREELANCE_JOBS, contractId);
     if (!contract) return { ok: false, message: 'Contract not found.' };
-    if (!canMeetRequirements(contract.requirements)) {
-        const missing = formatMissingRequirements(contract.requirements);
-        addEvent(`Could not accept ${contract.title}: missing ${missing}.`);
-        render();
-        return { ok: false, message: `Missing ${missing}.` };
-    }
-    if (gameState.activeContracts.some((activeContract) => activeContract.id === contract.id)) {
-        return { ok: false, message: 'Contract already active.' };
-    }
-    if (gameState.energy < contract.energyCost) {
-        addEvent(`Too tired to accept ${contract.title}.`);
-        render();
-        return { ok: false, message: 'Not enough energy.' };
-    }
-
-    gameState.energy = clamp(gameState.energy - contract.energyCost, 0, 100);
-    gameState.happiness = clamp(gameState.happiness - contract.stress * 0.15, 0, 100);
     gameState.activeContracts.push({
         ...contract,
         remainingDays: contract.durationDays
@@ -1158,39 +1084,19 @@ function render() {
     const hourlyRate = currentJob ? Math.round(currentJob.salary / 160) : 0;
 
     if (elements.balance) elements.balance.textContent = formatMoney(gameState.cash);
-    if (elements.healthFill) elements.healthFill.style.width = `${gameState.health}%`;
-    if (elements.happinessFill) elements.happinessFill.style.width = `${gameState.happiness}%`;
-    if (elements.energyFill) elements.energyFill.style.width = `${gameState.energy}%`;
-    if (elements.reputationFill) elements.reputationFill.style.width = `${gameState.reputation}%`;
-
-    if (elements.healthValue) elements.healthValue.textContent = Math.round(gameState.health);
-    if (elements.happinessValue) elements.happinessValue.textContent = Math.round(gameState.happiness);
-    if (elements.energyValue) elements.energyValue.textContent = Math.round(gameState.energy);
-    if (elements.reputationValue) elements.reputationValue.textContent = Math.round(gameState.reputation);
-
-    if (elements.timeLabel) {
-        elements.timeLabel.textContent = `Age ${gameState.age} - Y${gameState.year} M${gameState.month} D${gameState.day}`;
-    }
 
     if (elements.cashflowLabel) {
         elements.cashflowLabel.textContent = `${formatSignedMoney(gameState.monthlyCashflow)}/mo`;
-    }
-
-    if (elements.profileSummary) {
-        elements.profileSummary.textContent = `Age ${gameState.age} | Rep ${Math.round(gameState.reputation)} | Debt ${formatMoney(gameState.debt)} | Net Worth ${formatMoney(gameState.netWorth)}`;
     }
 
     setText(elements.earningsRate, `${formatMoney(hourlyRate)}/hr`);
     setText(elements.portfolioValue, formatMoney(getPortfolioValue()));
     setText(elements.totalExpenses, formatMoney(gameState.monthlyExpenses));
     setText(elements.businessProfit, `${formatSignedMoney(gameState.businessProfit)}/mo`);
-    setText(elements.retirementPercent, `${Math.round(gameState.retirementProgress)}%`);
     setText(elements.earningsSub, `${currentJob ? currentJob.title : 'Unemployed'} | ${gameState.activeContracts.length} active contracts`);
     setText(elements.investingSub, `Passive Income: ${formatMoney(gameState.passiveIncome)}/mo`);
     setText(elements.itemsSub, `${gameState.ownedItems.length} owned | Item costs ${formatMoney(getItemMonthlyCost())}/mo`);
     setText(elements.businessSub, `${gameState.activeBusinesses.length} active businesses`);
-    setText(elements.endingProjection, getRetirementProjection());
-    setWidth(elements.retirementFill, gameState.retirementProgress);
     renderDynamicSections();
 
     updateSpeedButtons();
@@ -1257,24 +1163,6 @@ function setupNavigation() {
     });
 }
 
-function setupSpeedControls() {
-    elements.speedButtons.forEach((button) => {
-        button.addEventListener('click', () => {
-            gameState.speed = Number(button.dataset.speed);
-            gameState.isPaused = false;
-            addEvent(`Speed set to ${gameState.speed}x.`);
-            render();
-        });
-    });
-
-    if (elements.pauseBtn) {
-        elements.pauseBtn.addEventListener('click', () => {
-            gameState.isPaused = !gameState.isPaused;
-            addEvent(gameState.isPaused ? 'Simulation paused.' : 'Simulation resumed.');
-            render();
-        });
-    }
-}
 
 function setupComingSoonButtons() {
     document.querySelectorAll('[data-coming-soon]').forEach((button) => {
@@ -1372,10 +1260,10 @@ function exposeGameApi() {
 
 function init() {
     cacheElements();
+    lucide.createIcons();
     setupNavigation();
-    setupSpeedControls();
-    setupComingSoonButtons();
     setupActionControls();
+    setupComingSoonButtons();
     exposeGameApi();
     recalculateDerivedValues();
     addEvent('Realtime simulation initialized.');
