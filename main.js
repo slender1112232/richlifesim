@@ -136,7 +136,7 @@ const gameState = {
     month: 1,
     day: 1,
     daysElapsed: 0,
-    cash: 500,
+    cash: 50000,
     debt: 0,
     monthlyIncome: 0,
     monthlyExpenses: 0,
@@ -158,7 +158,7 @@ gameState.activeContracts = [];
 gameState.portfolio = {};
 gameState.ownedItems = ['family_home'];
 gameState.activeBusinesses = [];
-gameState.netWorth = 500;
+gameState.netWorth = 50000;
 gameState.passiveIncome = 0;
 gameState.businessProfit = 0;
 gameState.retirementProgress = 0;
