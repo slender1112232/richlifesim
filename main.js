@@ -96,47 +96,47 @@ const SHOP_TYPES = [
     { id: 'bank', title: 'Bank', openingCost: 10000000, stage: 1, category: 'Finance', capitalization: 10000000, incomePerHour: 150000, requires: null },
 
     // Mergers
-    { id: 'small_chain', title: 'Small chain of shops', openingCost: 500000, stage: 1, category: 'Retail Chain', capitalization: 500000, incomePerHour: 1500, requires: 'local_shop' },
-    { id: 'large_chain', title: 'Large chain of shops', openingCost: 5000000000, stage: 1, category: 'Retail Empire', capitalization: 5000000000, incomePerHour: 1000000, requires: 'small_chain' }
+    { id: 'small_chain', title: 'Small chain of shops', openingCost: 5000000, stage: 1, category: 'Retail Chain', capitalization: 5000000, incomePerHour: 1500000, requires: 'local_shop' },
+    { id: 'large_chain', title: 'Large chain of shops', openingCost: 100000000000, stage: 1, category: 'Retail Empire', capitalization: 100000000000, incomePerHour: 75000000000, requires: 'small_chain' }
 ];
 
 const MINI_MART_STAGES = [
     { stage: 1, title: 'Street Stall', incomeMult: 1.0, costMult: 0 },
-    { stage: 2, title: 'Corner Shop', incomeMult: 2.0, costMult: 3.0 },
-    { stage: 3, title: 'Community Mart', incomeMult: 3.5, costMult: 10.0 },
-    { stage: 4, title: 'Standard Mini Mart', incomeMult: 6.0, costMult: 30.0 },
-    { stage: 5, title: 'Premium Boutique', incomeMult: 10.0, costMult: 100.0 },
-    { stage: 6, title: 'Superette', incomeMult: 15.0, costMult: 300.0 },
-    { stage: 7, title: 'Flagship Store', incomeMult: 22.5, costMult: 800.0 },
-    { stage: 8, title: 'Regional Hub', incomeMult: 32.5, costMult: 2500.0 },
-    { stage: 9, title: 'Metropolitan Mart', incomeMult: 45.0, costMult: 6000.0 },
-    { stage: 10, title: 'Empire Hypermarket', incomeMult: 62.5, costMult: 15000.0 }
+    { stage: 2, title: 'Corner Shop', incomeMult: 3.0, costMult: 4.5 },
+    { stage: 3, title: 'Community Mart', incomeMult: 8.5, costMult: 18.0 },
+    { stage: 4, title: 'Standard Mini Mart', incomeMult: 25.0, costMult: 75.0 },
+    { stage: 5, title: 'Premium Boutique', incomeMult: 75.0, costMult: 320.0 },
+    { stage: 6, title: 'Superette', incomeMult: 220.0, costMult: 1200.0 },
+    { stage: 7, title: 'Flagship Store', incomeMult: 650.0, costMult: 5000.0 },
+    { stage: 8, title: 'Regional Hub', incomeMult: 1800.0, costMult: 20000.0 },
+    { stage: 9, title: 'Metropolitan Mart', incomeMult: 5000.0, costMult: 85000.0 },
+    { stage: 10, title: 'Empire Hypermarket', incomeMult: 15000.0, costMult: 400000.0 }
 ];
 
 const SMALL_CHAIN_STAGES = [
     { stage: 1, title: 'Local Network', incomeMult: 1.0, costMult: 0 },
-    { stage: 2, title: 'District Chain', incomeMult: 2.0, costMult: 5.0 },
-    { stage: 3, title: 'Citywide Presence', incomeMult: 4.0, costMult: 20.0 },
-    { stage: 4, title: 'Regional Expansion', incomeMult: 8.0, costMult: 80.0 },
-    { stage: 5, title: 'Multi-City Brand', incomeMult: 13.5, costMult: 250.0 },
-    { stage: 6, title: 'State Monopoly', incomeMult: 20.0, costMult: 800.0 },
-    { stage: 7, title: 'National Leader', incomeMult: 30.0, costMult: 2500.0 },
-    { stage: 8, title: 'National Empire', incomeMult: 43.5, costMult: 8000.0 },
-    { stage: 9, title: 'Continental Giant', incomeMult: 60.0, costMult: 20000.0 },
-    { stage: 10, title: 'Global Franchise', incomeMult: 83.5, costMult: 50000.0 }
+    { stage: 2, title: 'District Chain', incomeMult: 3.2, costMult: 5.0 },
+    { stage: 3, title: 'Citywide Presence', incomeMult: 9.5, costMult: 22.0 },
+    { stage: 4, title: 'Regional Expansion', incomeMult: 28.0, costMult: 90.0 },
+    { stage: 5, title: 'Multi-City Brand', incomeMult: 85.0, costMult: 400.0 },
+    { stage: 6, title: 'State Monopoly', incomeMult: 250.0, costMult: 1800.0 },
+    { stage: 7, title: 'National Leader', incomeMult: 750.0, costMult: 8000.0 },
+    { stage: 8, title: 'National Empire', incomeMult: 2200.0, costMult: 35000.0 },
+    { stage: 9, title: 'Continental Giant', incomeMult: 6500.0, costMult: 150000.0 },
+    { stage: 10, title: 'Global Franchise', incomeMult: 20000.0, costMult: 750000.0 }
 ];
 
 const LARGE_CHAIN_STAGES = [
     { stage: 1, title: 'National Anchor', incomeMult: 1.0, costMult: 0 },
-    { stage: 2, title: 'Continental Coverage', incomeMult: 2.5, costMult: 10.0 },
-    { stage: 3, title: 'Global Logistics Hub', incomeMult: 6.0, costMult: 50.0 },
-    { stage: 4, title: 'International Icon', incomeMult: 15.0, costMult: 250.0 },
-    { stage: 5, title: 'Worldwide Presence', incomeMult: 30.0, costMult: 800.0 },
-    { stage: 6, title: 'Global Disruptor', incomeMult: 50.0, costMult: 3000.0 },
-    { stage: 7, title: 'Market Hegemon', incomeMult: 75.0, costMult: 10000.0 },
-    { stage: 8, title: 'Economic Force', incomeMult: 110.0, costMult: 30000.0 },
-    { stage: 9, title: 'World Titan', incomeMult: 160.0, costMult: 80000.0 },
-    { stage: 10, title: 'Supreme Tycoon Empire', incomeMult: 250.0, costMult: 200000.0 }
+    { stage: 2, title: 'Continental Coverage', incomeMult: 3.5, costMult: 10.0 },
+    { stage: 3, title: 'Global Logistics Hub', incomeMult: 12.0, costMult: 80.0 },
+    { stage: 4, title: 'International Icon', incomeMult: 45.0, costMult: 500.0 },
+    { stage: 5, title: 'Worldwide Presence', incomeMult: 160.0, costMult: 3000.0 },
+    { stage: 6, title: 'Global Disruptor', incomeMult: 600.0, costMult: 20000.0 },
+    { stage: 7, title: 'Market Hegemon', incomeMult: 2500.0, costMult: 150000.0 },
+    { stage: 8, title: 'Economic Force', incomeMult: 12000.0, costMult: 1200000.0 },
+    { stage: 9, title: 'World Titan', incomeMult: 60000.0, costMult: 10000000.0 },
+    { stage: 10, title: 'Supreme Tycoon Empire', incomeMult: 350000.0, costMult: 100000000.0 }
 ];
 
 const gameState = {
@@ -145,7 +145,7 @@ const gameState = {
     month: 1,
     day: 1,
     daysElapsed: 0,
-    cash: 50000,
+    cash: 5000000,
     debt: 0,
     monthlyIncome: 0,
     monthlyExpenses: 0,
@@ -155,7 +155,7 @@ const gameState = {
     dayAccumulator: 0,
     tapLevel: 1,
     tapValue: 1,
-    upgradeCost: 250,
+    upgradeCost: 150,
     eventLog: [],
     warnings: [],
     needsUIRender: true,
@@ -170,6 +170,7 @@ gameState.activeBusinesses = [];
 gameState.netWorth = 50000;
 gameState.passiveIncome = 0;
 gameState.businessProfit = 0;
+gameState.businessTax = 0;
 gameState.retirementProgress = 0;
 gameState.activeBusinessPanel = 'home';
 gameState.miniMart = {
@@ -307,6 +308,13 @@ function calculatePassiveIncome() {
     return Math.round(investmentIncome + Math.max(0, businessTotals.profit));
 }
 
+function calculateBusinessTax(profit) {
+    if (profit <= 0) return 0;
+    if (profit < 5000) return Math.round(profit * 0.05);
+    if (profit < 50000) return Math.round(profit * 0.15);
+    return Math.round(profit * 0.30);
+}
+
 function recalculateDerivedValues() {
     const currentJob = getCurrentJob();
     const jobIncome = currentJob ? currentJob.salary : 0;
@@ -314,8 +322,10 @@ function recalculateDerivedValues() {
     const businessTotals = getBusinessTotals();
 
     gameState.businessProfit = businessTotals.profit;
+    gameState.businessTax = calculateBusinessTax(gameState.businessProfit);
+
     gameState.passiveIncome = calculatePassiveIncome();
-    gameState.monthlyIncome = Math.round(jobIncome + gameState.passiveIncome);
+    gameState.monthlyIncome = Math.round(jobIncome + gameState.passiveIncome - gameState.businessTax);
     gameState.monthlyExpenses = Math.round(itemExpenses + Math.max(0, businessTotals.burn - businessTotals.revenue));
     gameState.netWorth = Math.round(gameState.cash + getPortfolioValue() - gameState.debt);
     gameState.monthlyCashflow = gameState.monthlyIncome - gameState.monthlyExpenses;
@@ -396,12 +406,12 @@ function cacheElements() {
     elements.upgradeBtn = document.getElementById('upgrade-btn');
     elements.upgradeBtnText = document.getElementById('upgrade-btn-text');
     elements.upgradeCostInline = document.getElementById('upgrade-cost-inline');
-    
+
     // Profile stat tiles
     elements.profileRank = document.getElementById('profile-rank');
     elements.statTierLevel = document.getElementById('stat-tier-level');
     elements.statTapValue = document.getElementById('stat-tap-value');
-    
+
     // Hero card
     elements.heroLabel = document.getElementById('hero-label');
     elements.heroValue = document.getElementById('hero-value');
@@ -636,42 +646,42 @@ function cancelBusinessPurchase() {
 function archiveBusiness() {
     const bizIndex = gameState.activeBusinesses.findIndex(b => b.id === gameState.selectedBusinessId);
     if (bizIndex === -1) return { ok: false, message: 'No active business to archive.' };
-    
+
     const biz = gameState.activeBusinesses[bizIndex];
     if (biz.stage < 10) return { ok: false, message: 'Only Level 10 businesses can be archived.' };
-    
+
     gameState.businessInventory[biz.shopTypeId] = (gameState.businessInventory[biz.shopTypeId] || 0) + 1;
     addEvent(`Archived ${biz.name}. You now have ${gameState.businessInventory[biz.shopTypeId]} Level 10 ${getShopType(biz.shopTypeId).category}s.`);
-    
+
     gameState.activeBusinesses.splice(bizIndex, 1);
     gameState.selectedBusinessId = null;
     gameState.activeBusinessPanel = 'home';
-    
+
     recalculateDerivedValues();
     gameState.needsUIRender = true;
     render();
-    
+
     return { ok: true, message: 'Business archived successfully.' };
 }
 
 function sellBusiness() {
     const bizIndex = gameState.activeBusinesses.findIndex(b => b.id === gameState.selectedBusinessId);
     if (bizIndex === -1) return { ok: false, message: 'No active business to sell.' };
-    
+
     const biz = gameState.activeBusinesses[bizIndex];
     const sellValue = Math.round(biz.capitalization * 0.7);
-    
+
     gameState.cash += sellValue;
     addEvent(`Sold ${biz.name} for ${formatMoney(sellValue)} (70% of valuation).`, 'success');
-    
+
     gameState.activeBusinesses.splice(bizIndex, 1);
     gameState.selectedBusinessId = null;
-    
+
     gameState.activeBusinessPanel = 'home';
     recalculateDerivedValues();
     gameState.needsUIRender = true;
     render();
-    
+
     return { ok: true, message: `Sold business for ${formatMoney(sellValue)}.` };
 }
 
@@ -697,7 +707,7 @@ function confirmMiniMartBusiness() {
     }
 
     gameState.cash -= shopType.openingCost;
-    
+
     // Consume requirements if it's a merge
     if (shopType.requires) {
         gameState.businessInventory[shopType.requires] -= 3;
@@ -994,7 +1004,7 @@ function renderBusinessBackButton(targetAction = 'closeBusinessPanel') {
 
 function quickStartBusiness(shopTypeId) {
     const shopType = getShopType(shopTypeId);
-    
+
     // Check merge requirements
     if (shopType.requires && gameState.businessInventory[shopType.requires] < 3) {
         return { ok: false, message: `Need 3 Level 10 ${getShopType(shopType.requires).category}s to merge.` };
@@ -1009,7 +1019,7 @@ function quickStartBusiness(shopTypeId) {
     }
 
     gameState.cash -= shopType.openingCost;
-    
+
     // Consume requirements if it's a merge
     if (shopType.requires) {
         gameState.businessInventory[shopType.requires] -= 3;
@@ -1039,11 +1049,15 @@ function quickStartBusiness(shopTypeId) {
 }
 
 function renderBusinessFlow() {
-    if (elements.appContainer) {
-        elements.appContainer.classList.remove('hide-nav', 'business-fullscreen');
-    }
-
     const panel = gameState.activeBusinessPanel || 'home';
+
+    if (elements.appContainer) {
+        if (panel === 'home') {
+            elements.appContainer.classList.remove('hide-nav', 'business-fullscreen');
+        } else {
+            elements.appContainer.classList.add('hide-nav', 'business-fullscreen');
+        }
+    }
 
     if (elements.businessHomePanel) elements.businessHomePanel.style.display = panel === 'home' ? 'block' : 'none';
     if (elements.businessListPanel) elements.businessListPanel.style.display = (panel === 'start_list' || panel === 'merge_list') ? 'block' : 'none';
@@ -1054,7 +1068,7 @@ function renderBusinessFlow() {
     if (panel === 'home') {
         const incomePerHour = getTotalBusinessIncomePerHour();
         const companyCount = gameState.activeBusinesses.length;
-        
+
         const companyCards = gameState.activeBusinesses.length > 0 ? gameState.activeBusinesses.map(biz => {
             let icon = 'shopping-basket';
             let iconBg = '#22c55e';
@@ -1066,10 +1080,19 @@ function renderBusinessFlow() {
             else if (biz.shopTypeId.includes('it_')) { icon = 'monitor'; iconBg = '#6366f1'; }
             else if (biz.shopTypeId.includes('bank')) { icon = 'landmark'; iconBg = '#94a3b8'; }
 
+            const stages = getShopStages(biz.shopTypeId);
+            let canUpgrade = false;
+            if (biz.stage < 10) {
+                const nextStage = stages[biz.stage];
+                const upgradeCost = Math.round(biz.openingCost * nextStage.costMult);
+                canUpgrade = gameState.cash >= upgradeCost;
+            }
+
             return `
                 <div class="glass-card list-row" data-action="openMiniMartDetail" data-id="${biz.id}" style="margin-top: 12px; cursor: pointer; display: flex; align-items: center; gap: 16px; padding: 16px;">
-                    <div class="row-icon" style="width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: ${iconBg}; color: white;">
+                    <div class="row-icon" style="width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: ${iconBg}; color: white; position: relative;">
                         <i data-lucide="${icon}" style="width: 24px; height: 24px;"></i>
+                        ${canUpgrade ? '<div class="upgrade-indicator" style="position: absolute; top: 0; right: 0; width: 12px; height: 12px; background: #ef4444; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 10px rgba(239, 68, 68, 0.4);"></div>' : ''}
                     </div>
                     <div class="row-copy" style="flex-grow: 1;">
                         <h4 style="font-size: 16px; margin-bottom: 2px;">${escapeHTML(biz.name)}</h4>
@@ -1113,18 +1136,18 @@ function renderBusinessFlow() {
     } else if (panel === 'start_list' || panel === 'merge_list') {
         const isMerge = panel === 'merge_list';
         const title = isMerge ? 'Business mergers' : 'Choose a new business category';
-        
+
         const filteredShops = SHOP_TYPES.filter(shopType => isMerge ? shopType.requires !== null : shopType.requires === null);
 
         const listHtml = filteredShops.map((shopType) => {
             const isLocked = shopType.requires && gameState.businessInventory[shopType.requires] < 3;
             const reqCount = shopType.requires ? gameState.businessInventory[shopType.requires] : 0;
             const hasEnoughCash = gameState.cash >= shopType.openingCost;
-            
+
             const canAfford = hasEnoughCash && !isLocked;
             const opacity = canAfford ? 1 : 0.6;
             const cursor = canAfford ? 'pointer' : 'not-allowed';
-            
+
             // Icon logic based on id
             let icon = 'building-2';
             let iconBg = '#3b82f6';
@@ -1169,7 +1192,7 @@ function renderBusinessFlow() {
     } else if (panel === 'confirm') {
         const shopType = getShopType(gameState.selectedShopTypeId);
         const canAfford = gameState.cash >= shopType.openingCost;
-        
+
         // Icon logic same as list
         let icon = 'building-2';
         let iconBg = 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)';
@@ -1230,7 +1253,7 @@ function renderBusinessFlow() {
         `);
     } else if (panel === 'detail' || panel === 'sell_confirm') {
         const biz = gameState.activeBusinesses.find(b => b.id === gameState.selectedBusinessId);
-        
+
         if (!biz) {
             gameState.activeBusinessPanel = 'home';
             gameState.needsUIRender = true;
@@ -1240,7 +1263,7 @@ function renderBusinessFlow() {
         if (panel === 'detail') {
             const stages = getShopStages(biz.shopTypeId);
             const shopType = getShopType(biz.shopTypeId);
-            
+
             let upgradeHTML = '';
             if (biz.stage < 10) {
                 const nextStage = stages[biz.stage];
@@ -1248,7 +1271,7 @@ function renderBusinessFlow() {
                 const canUpgrade = gameState.cash >= upgradeCost;
                 const currentIncomeMult = stages[biz.stage - 1].incomeMult;
                 const incomeGain = Math.round(shopType.incomePerHour * (nextStage.incomeMult - currentIncomeMult));
-                
+
                 upgradeHTML = `
                     <div class="glass-card" style="padding: 24px; border: 1px solid rgba(59, 130, 246, 0.1); background: rgba(59, 130, 246, 0.02); margin-top: 16px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
@@ -1285,7 +1308,7 @@ function renderBusinessFlow() {
             }
 
             const progressPercent = (biz.stage / 10) * 100;
-            
+
             let icon = 'building-2';
             let iconBg = 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)';
             if (biz.shopTypeId.includes('shop')) { icon = 'shopping-basket'; iconBg = 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)'; }
@@ -1412,17 +1435,31 @@ function render() {
 
     if (elements.balance) elements.balance.textContent = formatMoney(gameState.cash);
     if (elements.cashflowLabel) {
-        const jobIncomePerSec = hourlyRate; 
-        const businessNetPerSec = getTotalBusinessIncomePerHour();
-        const totalNetPerSec = jobIncomePerSec + businessNetPerSec;
+        const jobIncomePerSec = hourlyRate;
+        const businessGrossPerSec = getTotalBusinessIncomePerHour();
+        const taxPerSec = gameState.businessTax;
+        const totalNetPerSec = jobIncomePerSec + businessGrossPerSec - taxPerSec;
+
         elements.cashflowLabel.textContent = `+${formatMoney(totalNetPerSec)}/s`;
+        if (elements.businessProfit) {
+            elements.businessProfit.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                    <span>Business Profit:</span>
+                    <span style="color: var(--brand-primary);">${formatMoney(businessGrossPerSec)}/s</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; font-size: 11px; opacity: 0.7; margin-top: 4px;">
+                    <span>Tax (${Math.round((taxPerSec / (businessGrossPerSec || 1)) * 100)}%):</span>
+                    <span style="color: #ef4444;">-${formatMoney(taxPerSec)}/s</span>
+                </div>
+            `;
+        }
     }
 
     if (gameState.needsUIRender) {
         // Update Header & Hero Card based on view
         const activeViewEl = document.querySelector('.view.active');
         const activeView = activeViewEl ? activeViewEl.id.replace('view-', '') : 'profile';
-        
+
         const headerInfo = {
             'earnings': { heroLabel: 'Active Income', heroValue: `${formatMoney(hourlyRate)}/hr` },
             'investing': { heroLabel: 'Portfolio Value', heroValue: formatMoney(getPortfolioValue()) },
@@ -1441,7 +1478,7 @@ function render() {
 
             setText(hLabel, info.heroLabel);
             setText(hValue, info.heroValue);
-            
+
             const totalNetPerSec = hourlyRate + getTotalBusinessIncomePerHour();
             setText(hSubline, `+${formatMoney(totalNetPerSec)}/s`);
         }
@@ -1453,7 +1490,7 @@ function render() {
             if (elements.upgradeFill) elements.upgradeFill.style.width = `${progress}%`;
 
             const tierName = TIER_NAMES[gameState.tapLevel - 1] || "Elite";
-            
+
             // Update new profile elements
             setText(elements.profileRank, tierName);
             setText(elements.statTierLevel, gameState.tapLevel);
@@ -1576,8 +1613,8 @@ function setupClicker() {
             if (gameState.cash >= gameState.upgradeCost) {
                 gameState.cash -= gameState.upgradeCost;
                 gameState.tapLevel++;
-                gameState.tapValue = Math.round(gameState.tapValue * 1.6);
-                gameState.upgradeCost = Math.round(gameState.upgradeCost * 2.8);
+                gameState.tapValue = Math.round(gameState.tapValue * 2.0);
+                gameState.upgradeCost = Math.round(gameState.upgradeCost * 2.2);
 
                 const nextTier = TIER_NAMES[gameState.tapLevel - 1] || "Elite";
                 addEvent(`Clicker upgraded to ${nextTier}!`);
@@ -1634,7 +1671,7 @@ function setupActionControls() {
 
         const action = actionElement.dataset.action;
         const id = actionElement.dataset.id;
-        
+
         const actions = {
             applyJob,
             'apply-job': applyJob,
@@ -1681,12 +1718,12 @@ function setupActionControls() {
         if (actions[action]) {
             event.preventDefault();
             const result = actions[action](id);
-            
+
             // Always render and update UI after an action
             gameState.needsUIRender = true;
             recalculateDerivedValues();
             render();
-            
+
             if (result && result.message) {
                 addEvent(result.message, result.ok ? 'success' : 'warning');
             }
