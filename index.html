@@ -1,19 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Rich Life Simulator - Realtime Foundation</title>
+    <title>Rich Life Simulator - Playable MVP</title>
     <link rel="stylesheet" href="style.css">
     <script src="https://unpkg.com/lucide@latest"></script>
 </head>
+
 <body>
     <div class="app-container">
         <div class="status-bar">
-            <div class="money-display" id="balance">$1,250</div>
+            <div class="money-display" id="balance">$15,000</div>
             <div class="time-control-panel glass-card">
                 <div class="time-info">
-                    <span class="time-label" id="time-label">Age 18 • Y1 M1 D1</span>
+                    <span class="time-label" id="time-label">Age 18 - Y1 M1 D1</span>
                     <span class="cashflow-pill" id="cashflow-label">+$250/mo</span>
                 </div>
                 <div class="speed-controls">
@@ -29,156 +31,155 @@
         </div>
 
         <main class="main-content">
-            <section id="view-profile" class="view active fade-in-up">
+
+            <section id="view-earnings" class="view active fade-in-up">
+                <div class="glass-card primary-header-card">
+                    <div class="header-label">Active Income</div>
+                    <div class="header-value" id="earnings-rate">$0/hr</div>
+                    <div class="header-sub" id="earnings-sub">Main Job: Unemployed</div>
+                </div>
+
+                <h3 class="section-title">Main Jobs</h3>
+                <div id="main-jobs-list"></div>
+
+                <h3 class="section-title">Freelance Board</h3>
+                <div id="freelance-list"></div>
+
+                <h3 class="section-title">Active Contracts</h3>
+                <div id="active-contracts-list"></div>
+            </section>
+
+            <section id="view-investing" class="view fade-in-up">
+                <div class="glass-card primary-header-card">
+                    <div class="header-label">Portfolio Value</div>
+                    <div class="header-value" id="portfolio-value">$0</div>
+                    <div class="header-sub" id="investing-sub">Passive Income: $0/mo</div>
+                </div>
+
+                <div class="tile-grid" id="investment-list"></div>
+
+                <h3 class="section-title">Real Estate</h3>
+                <div id="real-estate-list"></div>
+            </section>
+
+            <section id="view-items" class="view fade-in-up">
+                <div class="glass-card primary-header-card">
+                    <div class="header-label">Monthly Expenses</div>
+                    <div class="header-value" id="total-expenses">$650</div>
+                    <div class="header-sub" id="items-sub">Lifestyle: Stable</div>
+                </div>
+
+                <h3 class="section-title">Housing</h3>
+                <div id="housing-list"></div>
+
+                <h3 class="section-title">Tools & Gear</h3>
+                <div id="tools-list"></div>
+
+                <h3 class="section-title">Insurance</h3>
+                <div id="insurance-list"></div>
+
+                <h3 class="section-title">Lifestyle</h3>
+                <div id="lifestyle-list"></div>
+            </section>
+
+            <section id="view-business" class="view fade-in-up">
+                <div id="business-overview">
+                    <div class="glass-card primary-header-card">
+                        <div class="header-label">Business Profit</div>
+                        <div class="header-value" id="business-profit">$0/mo</div>
+                        <div class="header-sub" id="business-sub">0 Active Businesses</div>
+                    </div>
+
+                    <h3 class="section-title">Startup Ideas</h3>
+                    <div id="business-list"></div>
+                </div>
+
+                <div id="mini-mart-panel" class="business-detail-panel"></div>
+            </section>
+
+            <section id="view-profile" class="view fade-in-up">
                 <div class="glass-card profile-card">
                     <div class="avatar-ring">
                         <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="Avatar">
                     </div>
                     <h2>John Doe</h2>
-                    <p id="profile-summary">Age 18 | Realtime foundation</p>
+                    <p id="profile-summary">Age 18 | High School Student</p>
 
                     <div class="profile-stats">
                         <div class="profile-stat">
-                            <div class="profile-stat-label">
-                                <span>Health</span>
-                                <strong id="health-value">85</strong>
+                            <div class="profile-stat-label"><span>Health</span><strong id="health-value">85</strong>
                             </div>
                             <div class="stat-progress">
                                 <div class="stat-fill health" id="health-fill" style="width: 85%;"></div>
                             </div>
                         </div>
                         <div class="profile-stat">
-                            <div class="profile-stat-label">
-                                <span>Happiness</span>
-                                <strong id="happiness-value">60</strong>
-                            </div>
+                            <div class="profile-stat-label"><span>Happiness</span><strong
+                                    id="happiness-value">60</strong></div>
                             <div class="stat-progress">
                                 <div class="stat-fill happiness" id="happiness-fill" style="width: 60%;"></div>
                             </div>
                         </div>
                         <div class="profile-stat">
-                            <div class="profile-stat-label">
-                                <span>Cashflow</span>
-                                <strong id="cashflow-value">+$250</strong>
-                            </div>
-                            <div class="stat-progress">
-                                <div class="stat-fill cashflow" id="cashflow-fill" style="width: 60%;"></div>
-                            </div>
-                        </div>
-                        <div class="profile-stat">
-                            <div class="profile-stat-label">
-                                <span>Energy</span>
-                                <strong id="energy-value">90</strong>
+                            <div class="profile-stat-label"><span>Energy</span><strong id="energy-value">90</strong>
                             </div>
                             <div class="stat-progress">
                                 <div class="stat-fill energy" id="energy-fill" style="width: 90%;"></div>
                             </div>
                         </div>
+                        <div class="profile-stat">
+                            <div class="profile-stat-label"><span>Reputation</span><strong
+                                    id="reputation-value">10</strong></div>
+                            <div class="stat-progress">
+                                <div class="stat-fill gold" id="reputation-fill" style="width: 10%;"></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <div class="glass-card list-row">
-                    <div class="row-icon gold">
-                        <i data-lucide="wallet"></i>
+                <h3 class="section-title">Retirement Progress</h3>
+                <div class="glass-card">
+                    <div class="profile-stat-label">
+                        <span>Financial Freedom</span>
+                        <strong id="retirement-percent">0%</strong>
                     </div>
-                    <div class="row-copy">
-                        <h4>Monthly Settlement</h4>
-                        <p id="settlement-money">Income $900 | Expenses $650 | Debt $0</p>
+                    <div class="stat-progress retirement-progress">
+                        <div class="stat-fill gold" id="retirement-fill" style="width: 0%;"></div>
                     </div>
-                    <div class="row-value gold-text" id="settlement-cashflow">+$250</div>
-                </div>
-            </section>
-
-            <section id="view-work" class="view fade-in-up">
-                <h2 class="view-title">Activities</h2>
-                <div class="glass-card list-row">
-                    <div class="row-icon green">
-                        <i data-lucide="briefcase"></i>
-                    </div>
-                    <div class="row-copy">
-                        <h4>Main Job</h4>
-                        <p>Phase 2 will add jobs and freelance contracts.</p>
-                    </div>
-                    <button class="glass-panel action-btn" type="button" data-coming-soon="Earnings systems arrive in Phase 2.">SOON</button>
+                    <p class="small-note">Target: Passive Income &gt; 120% Expenses</p>
+                    <p class="projection-label" id="ending-projection">Stable Worker</p>
                 </div>
 
-                <div class="glass-card list-row">
-                    <div class="row-icon blue">
-                        <i data-lucide="graduation-cap"></i>
-                    </div>
-                    <div class="row-copy">
-                        <h4>Study</h4>
-                        <p>Skills are tracked, but courses unlock later.</p>
-                    </div>
-                    <button class="glass-panel action-btn" type="button" data-coming-soon="Study systems arrive after the realtime foundation.">SOON</button>
-                </div>
-            </section>
-
-            <section id="view-assets" class="view fade-in-up">
-                <h2 class="view-title">My Portfolio</h2>
-                <div class="tile-grid">
-                    <div class="glass-card tile">
-                        <i data-lucide="trending-up"></i>
-                        <h4>Stocks</h4>
-                        <p>Phase 2+</p>
-                    </div>
-                    <div class="glass-card tile">
-                        <i data-lucide="building-2"></i>
-                        <h4>Real Estate</h4>
-                        <p>Phase 2+</p>
-                    </div>
-                    <div class="glass-card tile">
-                        <i data-lucide="coins"></i>
-                        <h4>Crypto</h4>
-                        <p>Phase 2+</p>
-                    </div>
-                    <div class="glass-card tile">
-                        <i data-lucide="landmark"></i>
-                        <h4>Savings</h4>
-                        <p>Phase 2+</p>
-                    </div>
-                </div>
-            </section>
-
-            <section id="view-shop" class="view fade-in-up">
-                <h2 class="view-title">Items</h2>
-                <div class="glass-card list-row">
-                    <div class="row-copy">
-                        <h4>Insurance</h4>
-                        <p>Risk protection unlocks in a later phase.</p>
-                    </div>
-                    <button class="glass-panel action-btn" type="button" data-coming-soon="Items arrive in Phase 2.">$50</button>
-                </div>
-                <div class="glass-card list-row">
-                    <div class="row-copy">
-                        <h4>Lifestyle</h4>
-                        <p>Spending choices will affect recovery and cashflow.</p>
-                    </div>
-                    <button class="glass-panel action-btn" type="button" data-coming-soon="Lifestyle arrives in Phase 2.">$100</button>
-                </div>
+                <h3 class="section-title">Skills</h3>
+                <div class="skill-grid" id="skill-grid"></div>
             </section>
         </main>
 
         <nav class="nav-bar glass-panel">
-            <div class="nav-item active" data-view="profile">
-                <i data-lucide="user"></i>
-                <span>Status</span>
+            <div class="nav-item active" data-view="earnings">
+                <i data-lucide="zap"></i>
+                <span>Earnings</span>
             </div>
-            <div class="nav-item" data-view="work">
-                <i data-lucide="briefcase"></i>
-                <span>Work</span>
+            <div class="nav-item" data-view="investing">
+                <i data-lucide="trending-up"></i>
+                <span>Investing</span>
             </div>
-            <div class="nav-item" data-view="assets">
-                <i data-lucide="wallet"></i>
-                <span>Assets</span>
-            </div>
-            <div class="nav-item" data-view="shop">
+            <div class="nav-item" data-view="items">
                 <i data-lucide="shopping-cart"></i>
-                <span>Shop</span>
+                <span>Items</span>
+            </div>
+            <div class="nav-item" data-view="business">
+                <i data-lucide="briefcase"></i>
+                <span>Business</span>
+            </div>
+            <div class="nav-item" data-view="profile">
+                <i data-lucide="user"></i>
+                <span>Profile</span>
             </div>
         </nav>
     </div>
 
     <script src="main.js"></script>
 </body>
+
 </html>
