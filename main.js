@@ -290,15 +290,11 @@ function getItemMonthlyCost() {
 }
 
 function getBusinessTotals() {
-    return gameState.activeBusinesses.reduce((totals, activeBusiness) => {
-        const business = findById(BUSINESSES, activeBusiness.id);
-        if (!business) return totals;
-
-        totals.revenue += business.monthlyRevenue;
-        totals.burn += business.monthlyBurn;
-        totals.profit += business.monthlyRevenue - business.monthlyBurn;
-        return totals;
-    }, { revenue: 0, burn: 0, profit: 0 });
+    let revenue = 0;
+    gameState.activeBusinesses.forEach(biz => {
+        revenue += biz.incomePerHour || 0;
+    });
+    return { revenue, burn: 0, profit: revenue };
 }
 
 function calculatePassiveIncome() {
@@ -1677,6 +1673,10 @@ function setupActionControls() {
             cancelBusinessPurchase,
             'cancel-business-purchase': cancelBusinessPurchase
         };
+
+        if (actionElement.hasAttribute('disabled') || actionElement.classList.contains('disabled')) {
+            return;
+        }
 
         if (actions[action]) {
             event.preventDefault();

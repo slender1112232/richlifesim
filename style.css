@@ -27,6 +27,10 @@
     -webkit-focus-ring-color: transparent;
 }
 
+i {
+    pointer-events: none;
+}
+
 *:focus {
     outline: none;
 }
