@@ -86,9 +86,18 @@ const BUSINESSES = [
 ];
 
 const SHOP_TYPES = [
-    { id: 'local_shop', title: 'Local shop', openingCost: 3000, stage: 1, category: 'Local shop', capitalization: 3000, incomePerHour: 20, requires: null },
-    { id: 'small_chain', title: 'A small chain of shops', openingCost: 500000, stage: 1, category: 'Small chain', capitalization: 500000, incomePerHour: 1500, requires: 'local_shop' },
-    { id: 'large_chain', title: 'Large chain of shops', openingCost: 5000000000, stage: 1, category: 'Large chain', capitalization: 5000000000, incomePerHour: 1000000, requires: 'small_chain' }
+    { id: 'local_shop', title: 'Shop', openingCost: 4899, stage: 1, category: 'Retail', capitalization: 4899, incomePerHour: 30, requires: null },
+    { id: 'taxi_company', title: 'Taxi company', openingCost: 9999, stage: 1, category: 'Transport', capitalization: 9999, incomePerHour: 75, requires: null },
+    { id: 'shipping_company', title: 'Shipping company', openingCost: 19899, stage: 1, category: 'Logistics', capitalization: 19899, incomePerHour: 160, requires: null },
+    { id: 'factory', title: 'Factory', openingCost: 24999, stage: 1, category: 'Production', capitalization: 24999, incomePerHour: 220, requires: null },
+    { id: 'construction_company', title: 'Construction Company', openingCost: 35400, stage: 1, category: 'Construction', capitalization: 35400, incomePerHour: 350, requires: null },
+    { id: 'car_dealership', title: 'Car dealership', openingCost: 40000, stage: 1, category: 'Automotive', capitalization: 40000, incomePerHour: 420, requires: null },
+    { id: 'it_company', title: 'IT company', openingCost: 350000, stage: 1, category: 'Technology', capitalization: 350000, incomePerHour: 4000, requires: null },
+    { id: 'bank', title: 'Bank', openingCost: 10000000, stage: 1, category: 'Finance', capitalization: 10000000, incomePerHour: 150000, requires: null },
+
+    // Mergers
+    { id: 'small_chain', title: 'Small chain of shops', openingCost: 500000, stage: 1, category: 'Retail Chain', capitalization: 500000, incomePerHour: 1500, requires: 'local_shop' },
+    { id: 'large_chain', title: 'Large chain of shops', openingCost: 5000000000, stage: 1, category: 'Retail Empire', capitalization: 5000000000, incomePerHour: 1000000, requires: 'small_chain' }
 ];
 
 const MINI_MART_STAGES = [
@@ -162,9 +171,7 @@ gameState.netWorth = 50000;
 gameState.passiveIncome = 0;
 gameState.businessProfit = 0;
 gameState.retirementProgress = 0;
-gameState.activeBusinessPanel = 'business_home';
-gameState.selectedBusinessCategory = null;
-gameState.selectedShopTypeId = null;
+gameState.activeBusinessPanel = 'home';
 gameState.miniMart = {
     isCreated: false,
     name: 'Mini Mart',
@@ -264,10 +271,11 @@ function getShopStages(shopTypeId) {
 }
 
 function getTotalBusinessIncomePerHour() {
-    if (gameState.miniMart.isCreated) {
-        return gameState.miniMart.incomePerHour;
-    }
-    return Math.max(0, gameState.businessProfit / 160);
+    let total = 0;
+    gameState.activeBusinesses.forEach(biz => {
+        total += biz.incomePerHour || 0;
+    });
+    return total;
 }
 
 function getPortfolioValue() {
@@ -383,8 +391,10 @@ function cacheElements() {
     elements.activeContractsList = document.getElementById('active-contracts-list');
     elements.investmentList = document.getElementById('investment-list');
     elements.realEstateList = document.getElementById('real-estate-list');
-    elements.businessOverview = document.getElementById('business-overview');
-    elements.businessList = document.getElementById('business-list');
+    elements.businessHomePanel = document.getElementById('business-home-panel');
+    elements.businessListPanel = document.getElementById('business-list-panel');
+    elements.businessConfirmPanel = document.getElementById('business-confirm-panel');
+    elements.businessSellConfirmPanel = document.getElementById('business-sell-confirm-panel');
     elements.miniMartPanel = document.getElementById('mini-mart-panel');
     elements.upgradeFill = document.getElementById('upgrade-fill');
     elements.upgradeBtn = document.getElementById('upgrade-btn');
@@ -582,49 +592,98 @@ function openMiniMart() {
 }
 
 function closeBusinessPanel() {
-    gameState.activeBusinessPanel = 'business_home';
+    gameState.activeBusinessPanel = 'home';
     return { ok: true, message: 'Returned to business dashboard.' };
 }
 
-function miniMartPlaceholder() {
-    return { ok: false, message: 'Mini Mart logic coming later.' };
+function openStartBusinessList() {
+    gameState.activeBusinessPanel = 'start_list';
+    gameState.needsUIRender = true;
+    render();
+    return { ok: true };
 }
 
-function openBusinessCategory() {
-    gameState.activeBusinessPanel = 'business_category';
-    return { ok: true, message: 'Choose a new business category.' };
+function openMergeBusinessList() {
+    gameState.activeBusinessPanel = 'merge_list';
+    gameState.needsUIRender = true;
+    render();
+    return { ok: true };
 }
 
-function selectBusinessCategory(categoryId) {
-    gameState.selectedBusinessCategory = categoryId || 'mini_mart';
-    gameState.activeBusinessPanel = 'business_shop_type';
-    return { ok: true, message: 'Choose the type of shop.' };
+function openMiniMartDetail(id) {
+    if (id) {
+        gameState.selectedBusinessId = id;
+    }
+    gameState.activeBusinessPanel = 'detail';
+    gameState.needsUIRender = true;
+    render();
+    return { ok: true };
 }
 
-function selectShopType(shopTypeId) {
+function selectBusinessForPurchase(shopTypeId) {
     gameState.selectedShopTypeId = shopTypeId;
-    gameState.activeBusinessPanel = 'business_name';
-    return { ok: true, message: 'Enter shop name.' };
+    gameState.activeBusinessPanel = 'confirm';
+    gameState.needsUIRender = true;
+    render();
+    return { ok: true };
+}
+
+function cancelBusinessPurchase() {
+    // Go back to whichever list we were in (start or merge)
+    const shopType = getShopType(gameState.selectedShopTypeId);
+    gameState.activeBusinessPanel = shopType.requires ? 'merge_list' : 'start_list';
+    gameState.needsUIRender = true;
+    render();
+    return { ok: true };
 }
 
 function archiveBusiness() {
-    const miniMart = gameState.miniMart;
-    if (miniMart.stage < 10) return { ok: false, message: 'Only Level 10 businesses can be archived.' };
+    const bizIndex = gameState.activeBusinesses.findIndex(b => b.id === gameState.selectedBusinessId);
+    if (bizIndex === -1) return { ok: false, message: 'No active business to archive.' };
     
-    gameState.businessInventory[miniMart.shopTypeId]++;
-    addEvent(`Archived ${miniMart.name}. You now have ${gameState.businessInventory[miniMart.shopTypeId]} Level 10 ${getShopType(miniMart.shopTypeId).category}s.`);
+    const biz = gameState.activeBusinesses[bizIndex];
+    if (biz.stage < 10) return { ok: false, message: 'Only Level 10 businesses can be archived.' };
     
-    miniMart.isCreated = false;
-    miniMart.stage = 0;
-    miniMart.incomePerHour = 0;
+    gameState.businessInventory[biz.shopTypeId] = (gameState.businessInventory[biz.shopTypeId] || 0) + 1;
+    addEvent(`Archived ${biz.name}. You now have ${gameState.businessInventory[biz.shopTypeId]} Level 10 ${getShopType(biz.shopTypeId).category}s.`);
     
-    gameState.activeBusinesses = gameState.activeBusinesses.filter(b => b.id !== 'mini_mart');
+    gameState.activeBusinesses.splice(bizIndex, 1);
+    gameState.selectedBusinessId = null;
+    gameState.activeBusinessPanel = 'home';
     
     recalculateDerivedValues();
     gameState.needsUIRender = true;
     render();
     
     return { ok: true, message: 'Business archived successfully.' };
+}
+
+function sellBusiness() {
+    const bizIndex = gameState.activeBusinesses.findIndex(b => b.id === gameState.selectedBusinessId);
+    if (bizIndex === -1) return { ok: false, message: 'No active business to sell.' };
+    
+    const biz = gameState.activeBusinesses[bizIndex];
+    const sellValue = Math.round(biz.capitalization * 0.7);
+    
+    gameState.cash += sellValue;
+    addEvent(`Sold ${biz.name} for ${formatMoney(sellValue)} (70% of valuation).`, 'success');
+    
+    gameState.activeBusinesses.splice(bizIndex, 1);
+    gameState.selectedBusinessId = null;
+    
+    gameState.activeBusinessPanel = 'home';
+    recalculateDerivedValues();
+    gameState.needsUIRender = true;
+    render();
+    
+    return { ok: true, message: `Sold business for ${formatMoney(sellValue)}.` };
+}
+
+function openSellConfirmation() {
+    gameState.activeBusinessPanel = 'sell_confirm';
+    gameState.needsUIRender = true;
+    render();
+    return { ok: true };
 }
 
 function confirmMiniMartBusiness() {
@@ -673,27 +732,28 @@ function confirmMiniMartBusiness() {
 }
 
 function upgradeMiniMart() {
-    const miniMart = gameState.miniMart;
-    if (miniMart.stage >= 10) return { ok: false, message: 'Max level reached.' };
+    const biz = gameState.activeBusinesses.find(b => b.id === gameState.selectedBusinessId);
+    if (!biz) return { ok: false, message: 'No business selected.' };
+    if (biz.stage >= 10) return { ok: false, message: 'Max level reached.' };
 
-    const shopType = getShopType(miniMart.shopTypeId);
-    const stages = getShopStages(miniMart.shopTypeId);
-    const nextStage = stages[miniMart.stage];
-    const upgradeCost = Math.round(miniMart.openingCost * nextStage.costMult);
+    const shopType = getShopType(biz.shopTypeId);
+    const stages = getShopStages(biz.shopTypeId);
+    const nextStage = stages[biz.stage];
+    const upgradeCost = Math.round(biz.openingCost * nextStage.costMult);
 
     if (gameState.cash < upgradeCost) {
-        addEvent(`Need ${formatMoney(upgradeCost)} to upgrade ${miniMart.name}.`);
+        addEvent(`Need ${formatMoney(upgradeCost)} to upgrade ${biz.name}.`);
         gameState.needsUIRender = true;
         render();
         return { ok: false, message: `Need ${formatMoney(upgradeCost)} to upgrade.` };
     }
 
     gameState.cash -= upgradeCost;
-    miniMart.stage++;
-    miniMart.incomePerHour = Math.round(shopType.incomePerHour * nextStage.incomeMult);
-    miniMart.capitalization += upgradeCost;
+    biz.stage++;
+    biz.incomePerHour = Math.round(shopType.incomePerHour * nextStage.incomeMult);
+    biz.capitalization += upgradeCost;
 
-    addEvent(`Upgraded ${miniMart.name} to ${nextStage.title}!`);
+    addEvent(`Upgraded ${biz.name} to ${nextStage.title}!`);
     recalculateDerivedValues();
     gameState.needsUIRender = true;
     render();
@@ -702,7 +762,7 @@ function upgradeMiniMart() {
         window.navigator.vibrate([40, 60, 40]);
     }
 
-    return { ok: true, message: `Upgraded to Stage ${miniMart.stage}.` };
+    return { ok: true, message: `Upgraded to Stage ${biz.stage}.` };
 }
 
 function processActiveContracts() {
@@ -901,7 +961,10 @@ function renderInvestments() {
             </div>
         `;
     }).join('');
+    setHTML(elements.investmentList, assetTiles);
+}
 
+function renderRealEstate() {
     const realEstate = INVESTMENTS.filter((asset) => asset.id === 'rental_property').map((asset) => {
         const holding = gameState.portfolio[asset.id];
         const units = holding ? holding.units : 0;
@@ -919,7 +982,6 @@ function renderInvestments() {
         });
     }).join('');
 
-    setHTML(elements.investmentList, assetTiles);
     setHTML(elements.realEstateList, realEstate);
 }
 
@@ -934,256 +996,414 @@ function renderBusinessBackButton(targetAction = 'closeBusinessPanel') {
     `;
 }
 
-function renderBusinessHome() {
-    const companyCount = gameState.miniMart.isCreated ? 1 : 0;
-    const incomePerHour = getTotalBusinessIncomePerHour();
+function quickStartBusiness(shopTypeId) {
+    const shopType = getShopType(shopTypeId);
     
-    const companyCard = gameState.miniMart.isCreated ? `
-        <div class="biz-company-card glass-card" data-action="openMiniMart">
-            <div class="biz-company-header">
-                <div class="biz-company-icon"><i data-lucide="shopping-basket"></i></div>
-                <div>
-                    <h3>${escapeHTML(gameState.miniMart.name)}</h3>
-                    <span class="biz-company-type">Shop</span>
-                </div>
-                <div class="biz-chevron"><i data-lucide="chevron-right"></i></div>
-            </div>
+    // Check merge requirements
+    if (shopType.requires && gameState.businessInventory[shopType.requires] < 3) {
+        return { ok: false, message: `Need 3 Level 10 ${getShopType(shopType.requires).category}s to merge.` };
+    }
 
-            <div class="stat-tiles-row" style="margin-top:16px; margin-bottom: 0;">
-                <div class="stat-tile">
-                    <div class="stat-tile-icon"><i data-lucide="bar-chart-3"></i></div>
-                    <div class="stat-tile-content">
-                        <div class="stat-tile-value">${gameState.miniMart.stage}</div>
-                        <div class="stat-tile-label">Stage</div>
-                    </div>
-                </div>
-                <div class="stat-tile wide">
-                    <div class="stat-tile-icon"><i data-lucide="grid-2x2"></i></div>
-                    <div class="stat-tile-content">
-                        <div class="stat-tile-value">${escapeHTML(gameState.miniMart.category)}</div>
-                        <div class="stat-tile-label">Category</div>
-                    </div>
-                </div>
-            </div>
-        </div>
+    if (gameState.cash < shopType.openingCost) {
+        return { ok: false, message: 'Not enough cash.' };
+    }
 
-        <div class="biz-invest-card glass-card">
-            <div class="biz-invest-icon"><i data-lucide="store"></i></div>
-            <h4>Opening of new sales outlets</h4>
-            <div class="biz-invest-row">
-                <span>Income per second</span>
-                <strong>${formatMoney(gameState.miniMart.incomePerHour)}</strong>
-            </div>
-            <div class="biz-invest-row accent">
-                <span><i data-lucide="arrow-up" style="width:14px;height:14px;display:inline;vertical-align:-2px;"></i> Expected profit growth</span>
-            </div>
-        </div>
-    ` : `
-        <div class="biz-empty-state glass-card">
-            <div class="biz-empty-icon"><i data-lucide="building-2"></i></div>
-            <h4>Start Your Empire</h4>
-            <p>Open your first business and start earning passive income.</p>
-        </div>
-    `;
+    if (gameState.activeBusinesses.length >= 10) {
+        return { ok: false, message: 'Maximum business limit reached (10).' };
+    }
 
-    setHTML(elements.businessOverview, `
-        <div class="biz-home">
-            <div class="biz-income-hero glass-card">
-                <span class="biz-income-label">Total income per second</span>
-                <strong class="biz-income-value">${formatMoney(incomePerHour)}</strong>
-            </div>
+    gameState.cash -= shopType.openingCost;
+    
+    // Consume requirements if it's a merge
+    if (shopType.requires) {
+        gameState.businessInventory[shopType.requires] -= 3;
+        addEvent(`Merged 3 ${getShopType(shopType.requires).category}s into a new ${shopType.title}!`);
+    }
 
-            <div class="biz-section-head">
-                <h3>My Companies</h3>
-                <span class="biz-count">${companyCount}/10</span>
-            </div>
+    const newBusiness = {
+        id: 'biz_' + Date.now(),
+        isCreated: true,
+        name: shopType.title,
+        shopTypeId: shopType.id,
+        openingCost: shopType.openingCost,
+        stage: shopType.stage,
+        category: shopType.category,
+        earningsAllTime: 0,
+        capitalization: shopType.capitalization,
+        incomePerHour: shopType.incomePerHour
+    };
 
-            ${companyCard}
-
-            <button class="biz-open-btn" type="button" data-action="openBusinessCategory">
-                <i data-lucide="plus-circle"></i>
-                Open new outlets
-            </button>
-            <div class="biz-balance-line">Balance: <strong>${formatMoney(gameState.cash)}</strong></div>
-        </div>
-    `);
+    gameState.activeBusinesses.push(newBusiness);
+    gameState.selectedBusinessId = newBusiness.id;
+    gameState.activeBusinessPanel = 'home';
+    recalculateDerivedValues();
+    gameState.needsUIRender = true;
+    render();
+    return { ok: true, message: `Started ${shopType.title}.` };
 }
 
-function renderBusinessCategory() {
-    setHTML(elements.miniMartPanel, `
-        <div class="business-flow-screen">
-            ${renderBusinessBackButton('closeBusinessPanel')}
-            <h2 class="business-screen-title">Choose a new business category</h2>
-            <div class="business-category-grid">
-                <div class="business-category-card" data-action="selectBusinessCategory" data-id="mini_mart">
-                    <div class="business-category-icon shop"><i data-lucide="shopping-basket"></i></div>
-                    <h3>Shop</h3>
-                    <p>From ${formatMoney(SHOP_TYPES[0].openingCost)}</p>
-                </div>
-            </div>
-        </div>
-    `);
-}
+function renderBusinessFlow() {
+    if (elements.appContainer) {
+        elements.appContainer.classList.remove('hide-nav', 'business-fullscreen');
+    }
 
-function renderBusinessShopType() {
-    const rows = SHOP_TYPES.map((shopType) => {
-        const isLocked = shopType.requires && gameState.businessInventory[shopType.requires] < 3;
-        const reqCount = shopType.requires ? gameState.businessInventory[shopType.requires] : 0;
-        const hasEnoughCash = gameState.cash >= shopType.openingCost;
-        const canAffordClass = (!isLocked && !hasEnoughCash) ? 'insufficient-funds' : '';
+    const panel = gameState.activeBusinessPanel || 'home';
+
+    if (elements.businessHomePanel) elements.businessHomePanel.style.display = panel === 'home' ? 'block' : 'none';
+    if (elements.businessListPanel) elements.businessListPanel.style.display = (panel === 'start_list' || panel === 'merge_list') ? 'block' : 'none';
+    if (elements.businessConfirmPanel) elements.businessConfirmPanel.style.display = panel === 'confirm' ? 'block' : 'none';
+    if (elements.businessSellConfirmPanel) elements.businessSellConfirmPanel.style.display = panel === 'sell_confirm' ? 'block' : 'none';
+    if (elements.miniMartPanel) elements.miniMartPanel.style.display = panel === 'detail' ? 'block' : 'none';
+
+    if (panel === 'home') {
+        const incomePerHour = getTotalBusinessIncomePerHour();
+        const companyCount = gameState.activeBusinesses.length;
         
-        return `
-            <div class="business-type-card ${isLocked ? 'locked' : ''} ${canAffordClass}" data-action="${isLocked ? '' : 'selectShopType'}" data-id="${shopType.id}">
-                <div class="business-type-icon">
-                    <i data-lucide="${isLocked ? 'lock' : (shopType.requires ? 'merge' : 'circle-dollar-sign')}"></i>
+        const companyCards = gameState.activeBusinesses.length > 0 ? gameState.activeBusinesses.map(biz => {
+            let icon = 'shopping-basket';
+            let iconBg = '#22c55e';
+            if (biz.shopTypeId.includes('taxi')) { icon = 'car-front'; iconBg = '#eab308'; }
+            else if (biz.shopTypeId.includes('ship')) { icon = 'truck'; iconBg = '#f97316'; }
+            else if (biz.shopTypeId.includes('factory')) { icon = 'factory'; iconBg = '#3b82f6'; }
+            else if (biz.shopTypeId.includes('construct')) { icon = 'hammer'; iconBg = '#ef4444'; }
+            else if (biz.shopTypeId.includes('car')) { icon = 'car'; iconBg = '#334155'; }
+            else if (biz.shopTypeId.includes('it_')) { icon = 'monitor'; iconBg = '#6366f1'; }
+            else if (biz.shopTypeId.includes('bank')) { icon = 'landmark'; iconBg = '#94a3b8'; }
+
+            return `
+                <div class="glass-card list-row" data-action="openMiniMartDetail" data-id="${biz.id}" style="margin-top: 12px; cursor: pointer; display: flex; align-items: center; gap: 16px; padding: 16px;">
+                    <div class="row-icon" style="width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: ${iconBg}; color: white;">
+                        <i data-lucide="${icon}" style="width: 24px; height: 24px;"></i>
+                    </div>
+                    <div class="row-copy" style="flex-grow: 1;">
+                        <h4 style="font-size: 16px; margin-bottom: 2px;">${escapeHTML(biz.name)}</h4>
+                        <p class="row-subtitle" style="font-size: 13px; margin: 0;">${escapeHTML(biz.category)}</p>
+                        <div style="display: flex; gap: 12px; margin-top: 8px; font-size: 12px; color: var(--text-secondary); font-weight: 600;">
+                            <span style="display: flex; align-items: center; gap: 4px;"><i data-lucide="bar-chart-3" style="width: 14px; height: 14px;"></i> ${biz.stage} of 10</span>
+                        </div>
+                        <div style="margin-top: 8px; font-size: 15px; font-weight: 800; color: var(--text-primary);">
+                            ${formatMoney(biz.incomePerHour)} <span style="font-size: 12px; font-weight: 600; color: var(--text-secondary);">per sec</span>
+                        </div>
+                    </div>
+                    <div style="color: var(--text-muted); padding-left: 8px;">
+                        <i data-lucide="chevron-right" style="width: 24px; height: 24px;"></i>
+                    </div>
                 </div>
-                <div>
-                    <h3>${escapeHTML(shopType.title)}</h3>
-                    <p class="${canAffordClass}">${isLocked ? `Need 3x Lv10 ${getShopType(shopType.requires).category} (${reqCount}/3)` : `Merge Cost: ${formatMoney(shopType.openingCost)}`}</p>
-                </div>
-            </div>
+            `;
+        }).join('') : `
+            <div class="empty-state" style="margin-top: 12px;">No companies yet. Start a business!</div>
         `;
-    }).join('');
 
-    setHTML(elements.miniMartPanel, `
-        <div class="business-flow-screen">
-            ${renderBusinessBackButton('openBusinessCategory')}
-            <h2 class="business-screen-title">Choose the type of shop</h2>
-            <div class="business-type-list">${rows}</div>
-        </div>
-    `);
-}
-
-function renderBusinessName() {
-    const shopType = getShopType();
-    const canAfford = gameState.cash >= shopType.openingCost;
-
-    setHTML(elements.miniMartPanel, `
-        <div class="business-flow-screen">
-            ${renderBusinessBackButton('selectBusinessCategory')}
-            <h2 class="business-screen-title">Enter shop name</h2>
-            <label class="business-name-field">
-                <span><i data-lucide="dice-5"></i></span>
-                <input id="mini-mart-name-input" type="text" value="${escapeHTML(gameState.miniMart.name || 'Mini Mart')}" maxlength="28">
-                <i data-lucide="pencil"></i>
-            </label>
-            <div class="business-opening-cost ${canAfford ? '' : 'insufficient-funds'}">
-                <span>Opening costs</span>
-                <strong>${formatMoney(shopType.openingCost)}</strong>
+        setHTML(elements.businessHomePanel, `
+            <h2 style="font-family: 'Outfit', sans-serif; font-size: 28px; font-weight: 800; margin: 20px 0 16px 4px; color: var(--text-primary);">Business</h2>
+            
+            <div class="hero-card glass-card" style="text-align: left; padding: 24px; margin-bottom: 16px; background: #f8fafc; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.03);">
+                <div style="font-family: 'Outfit', sans-serif; font-size: 40px; font-weight: 800; color: var(--text-primary);">${formatMoney(incomePerHour)}</div>
+                <div style="color: var(--brand-primary); font-size: 13px; font-weight: 600; margin-top: 4px;">Total income per second</div>
             </div>
-            <button class="business-primary-btn wide" type="button" data-action="confirmMiniMartBusiness" ${canAfford ? '' : 'disabled'}>
-                ${canAfford ? 'Start a business' : 'Insufficient Funds'}
-            </button>
-        </div>
-    `);
-}
 
-function renderMiniMartDetail() {
-    const miniMart = gameState.miniMart;
-    setHTML(elements.miniMartPanel, `
-        <div class="business-flow-screen">
-            <div class="business-detail-top">
-                ${renderBusinessBackButton('closeBusinessPanel')}
-                <button class="business-icon-btn" type="button" data-action="miniMartPlaceholder"><i data-lucide="pencil"></i></button>
+            <div style="display: flex; gap: 12px; margin-bottom: 32px;">
+                <button class="action-btn" style="flex: 1; padding: 14px; font-size: 14px; font-weight: 600; border-radius: 16px; background: #3b82f6; color: white; border: none; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);" data-action="openStartBusinessList">Start a business</button>
+                <button class="action-btn" style="flex: 1; padding: 14px; font-size: 14px; font-weight: 600; border-radius: 16px; background: #f1f5f9; color: #3b82f6; border: 1px solid rgba(59, 130, 246, 0.1); box-shadow: none;" data-action="openMergeBusinessList">Business mergers</button>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; padding: 0 4px;">
+                <h3 style="font-size: 18px; font-weight: 800; color: var(--text-primary); margin: 0;">My companies</h3>
+                <span style="color: var(--text-muted); font-weight: 600; font-size: 14px;">${companyCount}/10</span>
+            </div>
+
+            ${companyCards}
+        `);
+    } else if (panel === 'start_list' || panel === 'merge_list') {
+        const isMerge = panel === 'merge_list';
+        const title = isMerge ? 'Business mergers' : 'Choose a new business category';
+        
+        const filteredShops = SHOP_TYPES.filter(shopType => isMerge ? shopType.requires !== null : shopType.requires === null);
+
+        const listHtml = filteredShops.map((shopType) => {
+            const isLocked = shopType.requires && gameState.businessInventory[shopType.requires] < 3;
+            const reqCount = shopType.requires ? gameState.businessInventory[shopType.requires] : 0;
+            const hasEnoughCash = gameState.cash >= shopType.openingCost;
+            
+            const canAfford = hasEnoughCash && !isLocked;
+            const opacity = canAfford ? 1 : 0.6;
+            const cursor = canAfford ? 'pointer' : 'not-allowed';
+            
+            // Icon logic based on id
+            let icon = 'building-2';
+            let iconBg = '#3b82f6';
+            if (shopType.id.includes('shop')) { icon = 'shopping-basket'; iconBg = '#22c55e'; }
+            else if (shopType.id.includes('chain')) { icon = 'network'; iconBg = '#f59e0b'; }
+            else if (shopType.id.includes('taxi')) { icon = 'car-front'; iconBg = '#eab308'; }
+            else if (shopType.id.includes('ship')) { icon = 'truck'; iconBg = '#f97316'; }
+            else if (shopType.id.includes('factory')) { icon = 'factory'; iconBg = '#3b82f6'; }
+            else if (shopType.id.includes('construct')) { icon = 'hammer'; iconBg = '#ef4444'; }
+            else if (shopType.id.includes('car')) { icon = 'car'; iconBg = '#334155'; }
+            else if (shopType.id.includes('it_')) { icon = 'monitor'; iconBg = '#6366f1'; }
+            else if (shopType.id.includes('bank')) { icon = 'landmark'; iconBg = '#94a3b8'; }
+
+            return `
+                <div class="glass-card" data-action="${canAfford ? 'selectBusinessForPurchase' : ''}" data-id="${shopType.id}" style="display: flex; flex-direction: column; justify-content: space-between; padding: 16px; border-radius: 16px; cursor: ${cursor}; opacity: ${opacity}; height: 140px; text-align: left; background: #f8fafc; border: 1px solid rgba(0,0,0,0.05); transition: transform 0.2s;">
+                    <div style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: ${iconBg}; color: white; flex-shrink: 0;">
+                        <i data-lucide="${icon}" style="width: 20px; height: 20px;"></i>
+                    </div>
+                    
+                    <div>
+                        <h4 style="font-size: 15px; font-weight: 800; color: var(--text-primary); margin-bottom: 2px; line-height: 1.2;">${escapeHTML(shopType.title)}</h4>
+                        <p style="font-size: 11px; font-weight: 700; color: ${isLocked ? '#ef4444' : 'var(--text-muted)'}; margin: 0; text-transform: uppercase; letter-spacing: 0.5px;">
+                            ${isLocked ? `Need 3x ${getShopType(shopType.requires).title} (Lvl 10)` : `Available for ${formatMoney(shopType.openingCost)}`}
+                        </p>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        setHTML(elements.businessListPanel, `
+            <div style="display: flex; align-items: center; gap: 12px; margin: 16px 0 20px 0;">
+                <button class="action-btn" data-action="closeBusinessPanel" style="padding: 8px; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: none; background: #f1f5f9; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                    <i data-lucide="arrow-left" style="width: 20px; height: 20px; color: #1e293b;"></i>
+                </button>
+                <h2 style="font-family: 'Outfit', sans-serif; font-size: 24px; font-weight: 800; color: var(--text-primary); margin: 0; line-height: 1.2;">${title}</h2>
             </div>
             
-            <div class="business-detail-brand">
-                <div class="business-category-icon shop"><i data-lucide="shopping-basket"></i></div>
-                <h2>${escapeHTML(miniMart.name)}</h2>
-                <p>Stage ${miniMart.stage} • ${miniMart.category}</p>
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding-bottom: 24px;">
+                ${listHtml || '<div class="empty-state" style="grid-column: span 2;">Nothing available here yet.</div>'}
+            </div>
+        `);
+    } else if (panel === 'confirm') {
+        const shopType = getShopType(gameState.selectedShopTypeId);
+        const canAfford = gameState.cash >= shopType.openingCost;
+        
+        // Icon logic same as list
+        let icon = 'building-2';
+        let iconBg = 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)';
+        if (shopType.id.includes('shop')) { icon = 'shopping-basket'; iconBg = 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)'; }
+        else if (shopType.id.includes('taxi')) { icon = 'car-front'; iconBg = 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)'; }
+        else if (shopType.id.includes('ship')) { icon = 'truck'; iconBg = 'linear-gradient(135deg, #f97316 0%, #ea580c 100%)'; }
+        else if (shopType.id.includes('factory')) { icon = 'factory'; iconBg = 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)'; }
+        else if (shopType.id.includes('construct')) { icon = 'hammer'; iconBg = 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)'; }
+        else if (shopType.id.includes('car')) { icon = 'car'; iconBg = 'linear-gradient(135deg, #475569 0%, #1e293b 100%)'; }
+        else if (shopType.id.includes('it_')) { icon = 'monitor'; iconBg = 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)'; }
+        else if (shopType.id.includes('bank')) { icon = 'landmark'; iconBg = 'linear-gradient(135deg, #94a3b8 0%, #64748b 100%)'; }
+
+        setHTML(elements.businessConfirmPanel, `
+            <div style="display: flex; align-items: center; gap: 12px; margin: 16px 0 20px 0;">
+                <button class="action-btn" data-action="cancelBusinessPurchase" style="padding: 8px; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: none; background: #f1f5f9; cursor: pointer;">
+                    <i data-lucide="arrow-left" style="width: 20px; height: 20px; color: #1e293b;"></i>
+                </button>
+                <h2 style="font-family: 'Outfit', sans-serif; font-size: 24px; font-weight: 800; color: var(--text-primary); margin: 0; line-height: 1.2;">Review Investment</h2>
             </div>
 
-            <div class="business-metric-card glass-card large">
-                <span>Earnings all time</span>
-                <strong>${formatMoney(miniMart.earningsAllTime)}</strong>
-            </div>
-
-            <div class="business-metric-grid">
-                <div class="business-metric-card glass-card">
-                    <span>Capitalization</span>
-                    <strong>${formatMoney(miniMart.capitalization)}</strong>
+            <div style="background: white; border-radius: 24px; padding: 32px 24px; border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 10px 30px rgba(0,0,0,0.05); text-align: center;">
+                <div style="width: 80px; height: 80px; border-radius: 24px; display: flex; align-items: center; justify-content: center; background: ${iconBg}; color: white; margin: 0 auto 24px auto; box-shadow: 0 12px 20px rgba(0,0,0,0.1);">
+                    <i data-lucide="${icon}" style="width: 40px; height: 40px;"></i>
                 </div>
-                <div class="business-metric-card glass-card">
-                    <span>Income/s</span>
-                    <strong>${formatMoney(miniMart.incomePerHour)}</strong>
+                
+                <h3 style="font-size: 24px; font-weight: 800; color: var(--text-primary); margin: 0 0 8px 0;">${escapeHTML(shopType.title)}</h3>
+                <p style="font-size: 14px; font-weight: 600; color: var(--text-muted); margin: 0 0 32px 0;">New Business Acquisition</p>
+
+                <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 32px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px; background: #f8fafc; border-radius: 16px;">
+                        <span style="font-size: 14px; font-weight: 600; color: var(--text-secondary);">Acquisition Fee</span>
+                        <strong style="font-size: 16px; font-weight: 800; color: var(--text-primary);">${formatMoney(shopType.openingCost)}</strong>
+                    </div>
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px; background: #f8fafc; border-radius: 16px; border: 1px solid ${canAfford ? 'transparent' : 'rgba(239, 68, 68, 0.2)'};">
+                        <span style="font-size: 14px; font-weight: 600; color: var(--text-secondary);">Available Balance</span>
+                        <strong style="font-size: 16px; font-weight: 800; color: ${canAfford ? '#22c55e' : '#ef4444'};">${formatMoney(gameState.cash)}</strong>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <button class="business-primary-btn wide" data-action="quickStartBusiness" data-id="${shopType.id}" ${canAfford ? '' : 'disabled'} style="height: 56px; font-size: 16px; border-radius: 18px; ${canAfford ? 'background: #1e293b;' : 'background: #94a3b8;'}">
+                        ${canAfford ? 'Confirm Acquisition' : 'Insufficient Funds'}
+                    </button>
+                    
+                    <button class="action-btn" data-action="cancelBusinessPurchase" style="height: 56px; background: transparent; color: var(--text-muted); font-size: 15px; font-weight: 700; border: none; cursor: pointer;">
+                        Maybe Later
+                    </button>
                 </div>
             </div>
 
-            <div class="business-upgrade-section">
-                ${miniMart.stage < 10 ? (() => {
-                    const stages = getShopStages(miniMart.shopTypeId);
-                    const nextStage = stages[miniMart.stage];
-                    const shopType = getShopType(miniMart.shopTypeId);
-                    const upgradeCost = Math.round(miniMart.openingCost * nextStage.costMult);
-                    const canUpgrade = gameState.cash >= upgradeCost;
-                    const currentIncomeMult = stages[miniMart.stage - 1].incomeMult;
-                    const incomeGain = Math.round(shopType.incomePerHour * (nextStage.incomeMult - currentIncomeMult));
+            <div style="margin-top: 24px; padding: 20px; background: rgba(59, 130, 246, 0.05); border-radius: 16px; border: 1px dashed rgba(59, 130, 246, 0.2); display: flex; gap: 12px; align-items: flex-start;">
+                <i data-lucide="info" style="width: 20px; height: 20px; color: #3b82f6; flex-shrink: 0;"></i>
+                <p style="font-size: 12px; font-weight: 600; color: #475569; margin: 0; line-height: 1.5; text-align: left;">
+                    Buying a new business will grant you immediate daily revenue. You can liquidate it later for 70% of its total valuation if you change your mind.
+                </p>
+            </div>
+        `);
+    } else if (panel === 'detail' || panel === 'sell_confirm') {
+        const biz = gameState.activeBusinesses.find(b => b.id === gameState.selectedBusinessId);
+        
+        if (!biz) {
+            gameState.activeBusinessPanel = 'home';
+            gameState.needsUIRender = true;
+            return;
+        }
 
-                    return `
-                        <div class="business-upgrade-card glass-card">
-                            <div class="upgrade-header">
-                                <span>Next: ${nextStage.title}</span>
-                                <strong>+${formatMoney(incomeGain)}/s</strong>
+        if (panel === 'detail') {
+            const stages = getShopStages(biz.shopTypeId);
+            const shopType = getShopType(biz.shopTypeId);
+            
+            let upgradeHTML = '';
+            if (biz.stage < 10) {
+                const nextStage = stages[biz.stage];
+                const upgradeCost = Math.round(biz.openingCost * nextStage.costMult);
+                const canUpgrade = gameState.cash >= upgradeCost;
+                const currentIncomeMult = stages[biz.stage - 1].incomeMult;
+                const incomeGain = Math.round(shopType.incomePerHour * (nextStage.incomeMult - currentIncomeMult));
+                
+                upgradeHTML = `
+                    <div class="glass-card" style="padding: 24px; border: 1px solid rgba(59, 130, 246, 0.1); background: rgba(59, 130, 246, 0.02); margin-top: 16px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <div>
+                                <span style="display: block; font-size: 11px; font-weight: 700; color: #3b82f6; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">Next Evolution</span>
+                                <h4 style="font-size: 18px; font-weight: 800; color: var(--text-primary); margin: 0;">${escapeHTML(nextStage.title)}</h4>
                             </div>
-                            <button class="business-primary-btn wide" type="button" data-action="upgradeMiniMart" ${canUpgrade ? '' : 'disabled'}>
-                                Upgrade for ${formatMoney(upgradeCost)}
-                            </button>
+                            <div style="text-align: right;">
+                                <span style="display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Boost</span>
+                                <strong style="font-size: 16px; font-weight: 800; color: #22c55e;">+${formatMoney(incomeGain)}/s</strong>
+                            </div>
                         </div>
-                    `;
-                })() : `
-                    <div class="business-upgrade-card glass-card gold-border">
+                        
+                        <button class="business-primary-btn wide" type="button" data-action="upgradeMiniMart" ${canUpgrade ? '' : 'disabled'} style="height: 52px; font-size: 15px; border-radius: 14px; background: ${canUpgrade ? 'var(--text-primary)' : '#cbd5e1'};">
+                            Upgrade for ${formatMoney(upgradeCost)}
+                        </button>
+                        
+                        ${!canUpgrade ? `<p style="text-align: center; font-size: 12px; font-weight: 600; color: #ef4444; margin-top: 10px;">Need ${formatMoney(upgradeCost - gameState.cash)} more</p>` : ''}
+                    </div>
+                `;
+            } else {
+                upgradeHTML = `
+                    <div class="business-upgrade-card glass-card gold-border" style="margin-top: 16px;">
                         <div class="upgrade-header">
                             <span>Max Level Reached</span>
                             <strong>Archive to Merge</strong>
                         </div>
-                        <p class="archive-note" style="margin-top: 8px; margin-bottom: 12px; font-size: 13px; color: var(--text-secondary);">Archive 3 Level 10 shops to unlock the next business tier.</p>
+                        <p class="archive-note" style="margin-top: 8px; margin-bottom: 12px; font-size: 13px; color: var(--text-secondary);">Archive to unlock higher tier businesses.</p>
                         <button class="business-primary-btn wide gold-btn" type="button" data-action="archiveBusiness">
                             Archive Business
                         </button>
                     </div>
-                `}
-            </div>
+                `;
+            }
+
+            const progressPercent = (biz.stage / 10) * 100;
             
-            <div class="business-footer-actions">
-                <button class="business-danger-outline" type="button" data-action="miniMartPlaceholder">Close</button>
-            </div>
-        </div>
-    `);
+            let icon = 'building-2';
+            let iconBg = 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)';
+            if (biz.shopTypeId.includes('shop')) { icon = 'shopping-basket'; iconBg = 'linear-gradient(135deg, #22c55e 0%, #16a34a 100%)'; }
+            else if (biz.shopTypeId.includes('taxi')) { icon = 'car-front'; iconBg = 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)'; }
+            else if (biz.shopTypeId.includes('ship')) { icon = 'truck'; iconBg = 'linear-gradient(135deg, #f97316 0%, #ea580c 100%)'; }
+            else if (biz.shopTypeId.includes('factory')) { icon = 'factory'; iconBg = 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)'; }
+            else if (biz.shopTypeId.includes('construct')) { icon = 'hammer'; iconBg = 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)'; }
+            else if (biz.shopTypeId.includes('car')) { icon = 'car'; iconBg = 'linear-gradient(135deg, #475569 0%, #1e293b 100%)'; }
+            else if (biz.shopTypeId.includes('it_')) { icon = 'monitor'; iconBg = 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)'; }
+            else if (biz.shopTypeId.includes('bank')) { icon = 'landmark'; iconBg = 'linear-gradient(135deg, #94a3b8 0%, #64748b 100%)'; }
+
+            setHTML(elements.miniMartPanel, `
+                <div style="display: flex; align-items: center; gap: 12px; margin: 16px 0 20px 0;">
+                    <button class="action-btn" data-action="closeBusinessPanel" style="padding: 8px; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: none; background: #f1f5f9; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                        <i data-lucide="arrow-left" style="width: 20px; height: 20px; color: #1e293b;"></i>
+                    </button>
+                    <h2 style="font-family: 'Outfit', sans-serif; font-size: 24px; font-weight: 800; color: var(--text-primary); margin: 0; line-height: 1.2;">Management</h2>
+                </div>
+
+                <div class="glass-card" style="padding: 24px; margin-bottom: 20px; position: relative; overflow: hidden; border: none; background: #f8fafc;">
+                    <div style="position: absolute; top: -20px; right: -20px; width: 120px; height: 120px; background: ${iconBg}; opacity: 0.05; border-radius: 50%;"></div>
+                    
+                    <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 24px;">
+                        <div style="width: 64px; height: 64px; border-radius: 20px; display: flex; align-items: center; justify-content: center; background: ${iconBg}; color: white; box-shadow: 0 8px 16px rgba(0,0,0,0.1);">
+                            <i data-lucide="${icon}" style="width: 32px; height: 32px;"></i>
+                        </div>
+                        <div>
+                            <h2 style="font-size: 22px; font-weight: 800; color: var(--text-primary); margin: 0;">${escapeHTML(biz.name)}</h2>
+                            <p style="font-size: 14px; font-weight: 600; color: var(--text-muted); margin: 4px 0 0 0;">${escapeHTML(biz.category)}</p>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 8px; display: flex; justify-content: space-between; align-items: baseline;">
+                        <span style="font-size: 13px; font-weight: 700; color: var(--text-primary);">Evolution Stage</span>
+                        <span style="font-size: 13px; font-weight: 800; color: var(--brand-primary);">${biz.stage}/10</span>
+                    </div>
+                    <div style="height: 8px; background: rgba(0,0,0,0.05); border-radius: 4px; overflow: hidden; margin-bottom: 4px;">
+                        <div style="height: 100%; width: ${progressPercent}%; background: ${iconBg}; border-radius: 4px; transition: width 0.5s ease;"></div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px;">
+                    <div class="glass-card" style="padding: 16px; display: flex; flex-direction: column; gap: 4px; background: white; border: 1px solid rgba(0,0,0,0.03);">
+                        <span style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Valuation</span>
+                        <strong style="font-size: 17px; font-weight: 800; color: var(--text-primary);">${formatMoney(biz.capitalization)}</strong>
+                    </div>
+                    <div class="glass-card" style="padding: 16px; display: flex; flex-direction: column; gap: 4px; background: white; border: 1px solid rgba(0,0,0,0.03);">
+                        <span style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Revenue / sec</span>
+                        <strong style="font-size: 17px; font-weight: 800; color: var(--brand-primary);">${formatMoney(biz.incomePerHour)}</strong>
+                    </div>
+                </div>
+
+                ${upgradeHTML}
+
+                <div style="margin-top: 32px; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 24px;">
+                    <button class="action-btn" data-action="openSellConfirmation" style="width: 100%; padding: 16px; border-radius: 16px; background: #fff5f5; color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.1); font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <i data-lucide="trash-2" style="width: 18px; height: 18px;"></i>
+                        Sell Business (Return ${formatMoney(Math.round(biz.capitalization * 0.7))})
+                    </button>
+                </div>
+            `);
+        } else if (panel === 'sell_confirm') {
+            const sellValue = Math.round(biz.capitalization * 0.7);
+
+            setHTML(elements.businessSellConfirmPanel, `
+                <div style="display: flex; align-items: center; gap: 12px; margin: 16px 0 20px 0;">
+                    <button class="action-btn" data-action="openMiniMartDetail" style="padding: 8px; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: none; background: #f1f5f9; cursor: pointer;">
+                        <i data-lucide="arrow-left" style="width: 20px; height: 20px; color: #1e293b;"></i>
+                    </button>
+                    <h2 style="font-family: 'Outfit', sans-serif; font-size: 24px; font-weight: 800; color: var(--text-primary); margin: 0;">Liquidate Business</h2>
+                </div>
+
+                <div style="background: white; border-radius: 24px; padding: 32px 24px; border: 1px solid rgba(239, 68, 68, 0.1); box-shadow: 0 10px 30px rgba(239, 68, 68, 0.05); text-align: center;">
+                    <div style="width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #fee2e2; color: #ef4444; margin: 0 auto 24px auto;">
+                        <i data-lucide="alert-triangle" style="width: 40px; height: 40px;"></i>
+                    </div>
+                    
+                    <h3 style="font-size: 22px; font-weight: 800; color: var(--text-primary); margin: 0 0 12px 0;">Are you sure?</h3>
+                    <p style="font-size: 15px; color: var(--text-secondary); line-height: 1.6; margin: 0 0 32px 0;">
+                        You are about to sell <strong>${escapeHTML(biz.name)}</strong>. This action cannot be undone.
+                    </p>
+
+                    <div style="background: #f8fafc; border-radius: 16px; padding: 20px; margin-bottom: 32px; text-align: left;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                            <span style="font-size: 14px; color: var(--text-muted);">Current Valuation</span>
+                            <strong style="font-size: 14px; color: var(--text-primary);">${formatMoney(biz.capitalization)}</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; padding-top: 12px; border-top: 1px solid rgba(0,0,0,0.05);">
+                            <span style="font-size: 14px; font-weight: 700; color: var(--text-primary);">Liquidation Value (70%)</span>
+                            <strong style="font-size: 18px; font-weight: 800; color: #ef4444;">${formatMoney(sellValue)}</strong>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        <button class="action-btn" data-action="sellBusiness" style="height: 56px; background: #ef4444; color: white; border-radius: 18px; font-size: 16px; font-weight: 700; border: none; cursor: pointer; box-shadow: 0 8px 16px rgba(239, 68, 68, 0.2);">
+                            Confirm Sale
+                        </button>
+                        
+                        <button class="action-btn" data-action="openMiniMartDetail" style="height: 56px; background: transparent; color: var(--text-muted); font-size: 15px; font-weight: 700; border: none; cursor: pointer;">
+                            Cancel & Keep Business
+                        </button>
+                    </div>
+                </div>
+            `);
+        }
+    }
 }
-
-function renderBusinessFlow() {
-    const panel = gameState.activeBusinessPanel || 'business_home';
-    const isHome = panel === 'business_home';
-
-    if (elements.businessOverview) {
-        elements.businessOverview.classList.toggle('hidden', !isHome);
-    }
-    if (elements.miniMartPanel) {
-        elements.miniMartPanel.classList.toggle('active', !isHome);
-    }
-    if (elements.appContainer) {
-        elements.appContainer.classList.toggle('hide-nav', !isHome);
-    }
-
-    if (isHome) {
-        renderBusinessHome();
-        setHTML(elements.miniMartPanel, '');
-        return;
-    }
-
-    setHTML(elements.businessOverview, '');
-    if (panel === 'business_category') renderBusinessCategory();
-    if (panel === 'business_shop_type') renderBusinessShopType();
-    if (panel === 'business_name') renderBusinessName();
-    if (panel === 'mini_mart_detail') renderMiniMartDetail();
-}
-
 
 function renderDynamicSections() {
     renderJobs();
     renderFreelanceBoard();
     renderActiveContracts();
     renderInvestments();
+    renderRealEstate();
     renderItems();
     renderBusinessFlow();
 }
@@ -1204,7 +1424,8 @@ function render() {
 
     if (gameState.needsUIRender) {
         // Update Header & Hero Card based on view
-        const activeView = document.querySelector('.view.active').id.replace('view-', '');
+        const activeViewEl = document.querySelector('.view.active');
+        const activeView = activeViewEl ? activeViewEl.id.replace('view-', '') : 'profile';
         
         const headerInfo = {
             'earnings': { heroLabel: 'Active Income', heroValue: `${formatMoney(hourlyRate)}/hr` },
@@ -1380,12 +1601,11 @@ function createFloatingText(x, y, text) {
     el.className = 'floating-cash';
     el.textContent = text;
 
-    // Adjust position relative to the container
-    const rect = elements.clickZone.getBoundingClientRect();
-    el.style.left = `${x - rect.left}px`;
-    el.style.top = `${y - rect.top}px`;
+    // Adjust position relative to the viewport since we use position: fixed
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
 
-    elements.clickZone.appendChild(el);
+    document.body.appendChild(el);
 
     setTimeout(() => {
         el.remove();
@@ -1432,24 +1652,30 @@ function setupActionControls() {
             'buy-item': buyItem,
             startBusiness,
             'start-business': startBusiness,
-            openMiniMart,
-            'open-mini-mart': openMiniMart,
+            openStartBusinessList,
+            'open-start-business-list': openStartBusinessList,
+            openMergeBusinessList,
+            'open-merge-business-list': openMergeBusinessList,
+            openMiniMartDetail,
+            'open-mini-mart-detail': openMiniMartDetail,
             closeBusinessPanel,
             'close-business-panel': closeBusinessPanel,
-            openBusinessCategory,
-            'open-business-category': openBusinessCategory,
-            selectBusinessCategory,
-            'select-business-category': selectBusinessCategory,
-            selectShopType,
-            'select-shop-type': selectShopType,
             confirmMiniMartBusiness,
             'confirm-mini-mart-business': confirmMiniMartBusiness,
             upgradeMiniMart,
             'upgrade-mini-mart': upgradeMiniMart,
-            miniMartPlaceholder,
-            'mini-mart-placeholder': miniMartPlaceholder,
             archiveBusiness,
-            'archive-business': archiveBusiness
+            'archive-business': archiveBusiness,
+            sellBusiness,
+            'sell-business': sellBusiness,
+            openSellConfirmation,
+            'open-sell-confirmation': openSellConfirmation,
+            quickStartBusiness,
+            'quick-start-business': quickStartBusiness,
+            selectBusinessForPurchase,
+            'select-business-for-purchase': selectBusinessForPurchase,
+            cancelBusinessPurchase,
+            'cancel-business-purchase': cancelBusinessPurchase
         };
 
         if (actions[action]) {
@@ -1461,8 +1687,8 @@ function setupActionControls() {
             recalculateDerivedValues();
             render();
             
-            if (result && result.message && action !== 'upgradeMiniMart') {
-                // Optional: show feedback for non-upgrade actions
+            if (result && result.message) {
+                addEvent(result.message, result.ok ? 'success' : 'warning');
             }
         }
     });
@@ -1485,13 +1711,11 @@ function exposeGameApi() {
             sellInvestment,
             buyItem,
             startBusiness,
-            openMiniMart,
+            openStartBusinessList,
+            openMergeBusinessList,
+            openMiniMartDetail,
             closeBusinessPanel,
-            openBusinessCategory,
-            selectBusinessCategory,
-            selectShopType,
-            confirmMiniMartBusiness,
-            miniMartPlaceholder
+            confirmMiniMartBusiness
         },
         getSnapshot: getGameSnapshot,
         recalculateDerivedValues,

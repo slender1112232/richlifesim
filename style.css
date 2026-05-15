@@ -23,6 +23,16 @@
     padding: 0;
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
+    outline: none;
+    -webkit-focus-ring-color: transparent;
+}
+
+*:focus {
+    outline: none;
+}
+
+*:focus-visible {
+    outline: none;
 }
 
 body {
@@ -624,7 +634,7 @@ body {
     transition: var(--transition-smooth);
     user-select: none;
     position: relative;
-    overflow: hidden;
+    overflow: visible;
     min-height: 320px;
 }
 
@@ -637,38 +647,82 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 14px;
+    gap: 16px;
     color: var(--brand-primary);
-    opacity: 0.5;
     transition: var(--transition-smooth);
 }
 
 .click-zone:hover .click-hint {
-    opacity: 0.9;
-    transform: translateY(-4px);
+    transform: translateY(-2px);
+}
+
+.click-hint-icon-wrapper {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(16, 185, 129, 0.05));
+    border: 2px solid rgba(34, 197, 94, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 20px rgba(34, 197, 94, 0.1), inset 0 0 15px rgba(34, 197, 94, 0.05);
+    animation: pulseGlow 2s infinite ease-in-out;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes pulseGlow {
+    0% {
+        box-shadow: 0 0 20px rgba(34, 197, 94, 0.1), inset 0 0 15px rgba(34, 197, 94, 0.05);
+        transform: scale(1);
+    }
+    50% {
+        box-shadow: 0 0 40px rgba(34, 197, 94, 0.25), inset 0 0 25px rgba(34, 197, 94, 0.15);
+        transform: scale(1.05);
+    }
+    100% {
+        box-shadow: 0 0 20px rgba(34, 197, 94, 0.1), inset 0 0 15px rgba(34, 197, 94, 0.05);
+        transform: scale(1);
+    }
 }
 
 .click-hint i, .click-hint svg {
-    width: 40px;
-    height: 40px;
+    width: 36px;
+    height: 36px;
+    color: var(--brand-primary);
+    filter: drop-shadow(0 2px 4px rgba(34, 197, 94, 0.3));
 }
 
 .click-hint span {
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 3px;
+    letter-spacing: 4px;
+    background: var(--brand-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    opacity: 0.9;
+}
+
+.click-zone:active .click-hint-icon-wrapper {
+    transform: scale(0.92);
+    box-shadow: 0 0 10px rgba(34, 197, 94, 0.3);
+    animation: none;
+    transition: all 0.1s;
+}
+
+.click-zone:active .click-hint i, .click-zone:active .click-hint svg {
+    transform: scale(0.9);
 }
 
 /* Floating Cash Animation */
 .floating-cash {
-    position: absolute;
+    position: fixed;
     color: var(--accent-gold);
     font-weight: 800;
     font-size: 20px;
     pointer-events: none;
     animation: floatUp 0.8s ease-out forwards;
-    z-index: 1000;
+    z-index: 99999;
     text-shadow: 0 0 10px var(--accent-gold-glow);
 }
 
