@@ -106,7 +106,7 @@ gameState.netWorth = 15000;
 gameState.passiveIncome = 0;
 gameState.businessProfit = 0;
 gameState.retirementProgress = 0;
-gameState.statusMessage = 'Ready';
+gameState.retirementProgress = 0;
 gameState.activeBusinessPanel = 'business_home';
 gameState.selectedBusinessCategory = null;
 gameState.selectedShopTypeId = null;
@@ -216,11 +216,6 @@ function getTotalBusinessIncomePerHour() {
         return gameState.miniMart.incomePerHour;
     }
     return Math.max(0, gameState.businessProfit / 160);
-}
-
-function showStatus(message) {
-    gameState.statusMessage = message;
-    setText(elements.statusToast, message);
 }
 
 function getPortfolioValue() {
@@ -347,7 +342,6 @@ function cacheElements() {
     elements.businessProfit = document.getElementById('business-profit');
     elements.retirementPercent = document.getElementById('retirement-percent');
     elements.retirementFill = document.getElementById('retirement-fill');
-    elements.statusToast = document.getElementById('status-toast');
     elements.earningsSub = document.getElementById('earnings-sub');
     elements.investingSub = document.getElementById('investing-sub');
     elements.itemsSub = document.getElementById('items-sub');
@@ -1201,7 +1195,6 @@ function render() {
     setText(elements.itemsSub, `${gameState.ownedItems.length} owned | Item costs ${formatMoney(getItemMonthlyCost())}/mo`);
     setText(elements.businessSub, `${gameState.activeBusinesses.length} active businesses`);
     setText(elements.endingProjection, getRetirementProjection());
-    setText(elements.statusToast, gameState.statusMessage);
     setWidth(elements.retirementFill, gameState.retirementProgress);
     renderDynamicSections();
 
@@ -1345,7 +1338,6 @@ function setupActionControls() {
         if (actions[action]) {
             const result = actions[action](id);
             if (result && result.message) {
-                showStatus(result.message);
                 actionElement.dataset.lastResult = result.message;
                 render();
             }
