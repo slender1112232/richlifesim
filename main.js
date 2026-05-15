@@ -630,7 +630,6 @@ function openMiniMart() {
 
 function closeBusinessPanel() {
     gameState.activeBusinessPanel = 'business_home';
-    showStatus('Returned to business dashboard.');
     render();
     return { ok: true, message: 'Returned to business dashboard.' };
 }
@@ -641,7 +640,6 @@ function miniMartPlaceholder() {
 
 function openBusinessCategory() {
     gameState.activeBusinessPanel = 'business_category';
-    showStatus('Choose a new business category.');
     render();
     return { ok: true, message: 'Choose a new business category.' };
 }
@@ -649,7 +647,6 @@ function openBusinessCategory() {
 function selectBusinessCategory(categoryId) {
     gameState.selectedBusinessCategory = categoryId || 'mini_mart';
     gameState.activeBusinessPanel = 'business_shop_type';
-    showStatus('Choose the type of shop.');
     render();
     return { ok: true, message: 'Choose the type of shop.' };
 }
@@ -657,7 +654,6 @@ function selectBusinessCategory(categoryId) {
 function selectShopType(shopTypeId) {
     gameState.selectedShopTypeId = shopTypeId;
     gameState.activeBusinessPanel = 'business_name';
-    showStatus('Enter shop name.');
     render();
     return { ok: true, message: 'Enter shop name.' };
 }
@@ -668,7 +664,6 @@ function confirmMiniMartBusiness() {
     const name = input && input.value.trim() ? input.value.trim() : 'Mini Mart';
 
     if (gameState.cash < shopType.openingCost) {
-        showStatus('Not enough cash.');
         return { ok: false, message: 'Not enough cash.' };
     }
 
@@ -1338,7 +1333,6 @@ function setupActionControls() {
         if (actions[action]) {
             const result = actions[action](id);
             if (result && result.message) {
-                actionElement.dataset.lastResult = result.message;
                 render();
             }
         }
