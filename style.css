@@ -970,25 +970,70 @@ h3,
     letter-spacing: 0;
 }
 
+.business-flow-screen {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    height: 100%;
+    overflow-y: auto;
+}
+
+.business-screen-title {
+    font-size: 34px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
 .business-income-card {
-    overflow: hidden;
-    padding: 28px 18px 0;
+    padding: 32px 24px;
+    text-align: center;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
     border-radius: 24px;
+    border: 1px solid var(--card-border);
 }
 
 .business-income-card strong {
     display: block;
     font-family: 'Outfit', sans-serif;
-    font-size: 46px;
+    font-size: 48px;
     line-height: 1;
+    color: var(--accent-gold);
+    text-shadow: 0 0 20px var(--accent-gold-glow);
 }
 
-.business-income-card>span {
+.business-income-card span {
     display: block;
-    margin-top: 8px;
-    color: #37c878;
-    font-size: 16px;
-    font-weight: 700;
+    margin-top: 12px;
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.business-category-icon {
+    width: 50px;
+    height: 50px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-primary);
+}
+
+.business-category-icon.shop { color: #37c878; background: rgba(55, 200, 120, 0.1); }
+.business-category-icon.service { color: #00d2ff; background: rgba(0, 210, 255, 0.1); }
+
+.business-company-card {
+    display: grid;
+    grid-template-columns: 50px 1fr auto;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
 }
 
 .business-boost-row {
@@ -1198,23 +1243,33 @@ h3,
 
 .business-type-card {
     display: grid;
-    grid-template-columns: 82px 1fr;
+    grid-template-columns: 70px 1fr;
     align-items: center;
-    gap: 18px;
-    min-height: 112px;
-    padding: 18px;
-    border-radius: 18px;
+    gap: 16px;
+    padding: 20px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--card-border);
+    transition: var(--transition-smooth);
+}
+
+.business-type-card:active {
+    transform: scale(0.98);
 }
 
 .business-type-icon {
     display: grid;
     place-items: center;
-    color: var(--text-secondary);
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-primary);
 }
 
 .business-type-icon svg {
-    width: 50px;
-    height: 50px;
+    width: 28px;
+    height: 28px;
 }
 
 .business-type-card h3 {
@@ -1226,7 +1281,7 @@ h3,
     grid-template-columns: 44px 1fr 34px;
     align-items: center;
     gap: 12px;
-    margin-top: 120px;
+    margin-top: 40px;
     padding-bottom: 12px;
     border-bottom: 1px solid var(--card-border);
 }
@@ -1285,25 +1340,24 @@ h3,
     font-size: 32px;
 }
 
-.business-metric-card {
-    margin-bottom: 12px;
-    padding: 16px;
-}
-
-.business-metric-card.large {
-    padding: 20px;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
-}
-
 .business-metric-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    margin-bottom: 14px;
+    gap: 12px;
+    margin-bottom: 20px;
 }
 
-.business-metric-grid .business-metric-card {
-    margin-bottom: 0;
+.business-metric-card {
+    padding: 18px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--card-border);
+}
+
+.business-metric-card.large {
+    padding: 24px;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
 }
 
 .business-footer-actions {
@@ -1321,18 +1375,22 @@ h3,
 .business-metric-card span {
     display: block;
     color: var(--text-secondary);
-    font-size: 16px;
-    font-weight: 700;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
 .business-metric-card strong {
     display: block;
-    margin-top: 10px;
-    font-size: 28px;
+    margin-top: 8px;
+    font-size: 24px;
+    font-weight: 800;
 }
 
 .business-metric-card.large strong {
-    font-size: 52px;
+    font-size: 42px;
+    color: var(--accent-gold);
 }
 
 .business-divider {
@@ -1370,6 +1428,32 @@ h3,
     background: #ff5f6d;
     color: #fff;
     border-color: transparent;
+}
+
+.insufficient-funds {
+    opacity: 0.5;
+    filter: grayscale(1);
+}
+
+.insufficient-funds strong, .insufficient-funds p {
+    color: #ff5f6d !important;
+}
+
+/* Gold Theme for Merge Actions */
+.gold-border {
+    border: 2px solid var(--accent-gold) !important;
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(255, 215, 0, 0.02)) !important;
+}
+
+.gold-btn {
+    background: var(--accent-gold) !important;
+    color: #000 !important;
+    border: none !important;
+    box-shadow: 0 4px 15px var(--accent-gold-glow);
+}
+
+.gold-btn:active {
+    transform: scale(0.97);
 }
 
 /* Bottom Navigation - Docked */
