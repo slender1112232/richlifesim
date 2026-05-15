@@ -438,7 +438,7 @@ Nợ tăng nhanh hơn khả năng trả. Nếu kéo dài, reputation giảm và 
 
 ### Burnout
 
-Energy và happiness thấp, Work/Study/Business priority quá cao. Burnout làm giảm hiệu quả mọi thứ.
+Energy và happiness thấp, Earnings/Study/Business priority quá cao. Burnout làm giảm hiệu quả mọi thứ.
 
 ### Health collapse
 
@@ -619,7 +619,7 @@ Top money/status card hiển thị:
 
 Current progress card thay thế card `$ per click` trong ảnh tham khảo. Card này đổi nội dung theo tab:
 
-- Trong `Earnings`: Freelance rate, contract progress, next reputation tier.
+- Trong `Earnings`: main job status, freelance rate, active contract progress, next income upgrade.
 - Trong `Investing`: portfolio value, monthly return, market risk.
 - Trong `Business`: revenue, burn rate, runway, growth.
 - Trong `Items`: lifestyle cost, recovery quality, active bills.
@@ -631,19 +631,19 @@ Bottom menu dùng 5 tab cố định:
 
 | Tab | Câu hỏi chính | Nội dung |
 | --- | --- | --- |
-| Investing | Tiền dư đang sinh lời thế nào? | Savings, index fund, stocks, crypto, rental property, market events |
-| Business | Hệ thống nào có thể tạo scale? | Freelance agency, online store, SaaS/startup, hiring, manager, revenue/burn |
-| Earnings | Tiền chủ động đến từ đâu? | Freelance job board, active contracts, deadline, active income |
-| Items | Lifestyle và công cụ nào đang giúp/hại mình? | Housing, lifestyle, tools, insurance, education assets, quality-of-life purchases |
+| Earnings | Tiền chủ động đến từ đâu? | Main job, freelance job board, active contracts, salary, deadline, active income |
+| Investing | Tiền dư đang sinh lời thế nào? | Stocks, index fund, real estate, crypto, savings, market events |
+| Items | Mình đang tiêu tiền vào gì? | Housing, transport, tools, insurance, education assets, entertainment, luxury |
+| Business | Hệ thống nào có thể tạo scale? | Freelance agency, shop nhỏ, SaaS/startup, hiring, manager, revenue/burn |
 | Profile | Đời mình đang khỏe, giỏi, uy tín và gần nghỉ hưu tới đâu? | Stats, skills, health, happiness, reputation, career history, retirement progress |
 
-`Earnings` là tab mặc định đầu game. Đây là nơi người chơi kiếm tiền chủ động, nhưng không phải bằng click. Tab này thay thế `Work` hiện tại.
+`Earnings` là tab mặc định đầu game. Đây là nơi người chơi quản lý main job và freelance jobs, nhưng không phải bằng click. Tab này thay thế `Work` hiện tại.
 
 ### Tab badges và cảnh báo
 
 Bottom nav phải có badge/cảnh báo để người chơi biết nơi nào cần chú ý:
 
-- `Earnings`: job gần deadline, contract thất bại, client chưa trả tiền.
+- `Earnings`: job gần deadline, main job warning, contract thất bại, client chưa trả tiền.
 - `Investing`: market crash, tài sản giảm mạnh, cơ hội mua rẻ.
 - `Business`: burn rate cao, runway thấp, manager nghỉ, revenue spike.
 - `Items`: hóa đơn đến hạn, insurance hết hạn, nhà ở làm giảm health.
@@ -651,9 +651,34 @@ Bottom nav phải có badge/cảnh báo để người chơi biết nơi nào c�
 
 Badge không nên spam. Chỉ báo khi có việc ảnh hưởng tới run.
 
-### Earnings - Freelance Job Board
+### Earnings - Main Job & Freelance
 
-`Earnings` là hub freelancer realtime. Main content không phải vùng bấm kiếm tiền, mà là job board.
+`Earnings` là hub active income. Main content không phải vùng bấm kiếm tiền, mà là nơi quản lý main job, freelance job board và active contracts.
+
+Earnings gồm 3 khu vực:
+
+- Main job: việc chính ổn định, trả lương tháng, có stress, promotion và nguy cơ mất việc.
+- Freelance job board: các gig/hợp đồng ngắn hạn xuất hiện theo thời gian.
+- Active contracts: các freelance job đã nhận và đang chạy realtime.
+
+Người chơi có thể:
+
+- Apply/quit main job.
+- Accept/decline freelance job.
+- Prioritize contract.
+- Rush deadline bằng extra energy.
+- Abandon contract với penalty.
+- Giảm Earnings priority để hồi phục.
+
+Main job card phải có:
+
+- Salary.
+- Workload.
+- Stress.
+- Skill requirement.
+- Promotion progress.
+- Layoff/performance risk.
+- Benefits nếu có.
 
 Job board hiển thị nhiều gig xuất hiện theo thời gian:
 
@@ -700,7 +725,7 @@ Kết quả job phụ thuộc:
 
 - Skill phù hợp.
 - Energy hiện tại.
-- Work priority.
+- Earnings priority.
 - Reputation.
 - Deadline pressure.
 - Tool/item hỗ trợ.
@@ -721,23 +746,26 @@ Thất bại hoặc trễ deadline gây:
 - Có thể không được trả đủ tiền.
 - Có thể mất access vào job tier cao hơn.
 
-### Freelance progression
+### Earnings progression
 
-Progress card trong `Earnings` mô tả sự nghiệp freelance:
+Progress card trong `Earnings` mô tả cả job chính và freelance:
 
+- Main job status: ví dụ `Part-time Worker`, `Junior Developer`, `Finance Analyst`.
 - Freelance rate: ví dụ `$18/hr`.
-- Level: Newcomer, Reliable Worker, Trusted Seller, Specialist, Consultant.
-- Next rate upgrade: tiến độ tới tier tiếp theo.
+- Freelance level: Newcomer, Reliable Worker, Trusted Seller, Specialist, Consultant.
+- Next income upgrade: promotion hoặc freelance tier tiếp theo.
 - Active contract progress.
 - Weekly earnings estimate.
 
-Rate không tăng vì người chơi click nhiều. Rate tăng vì:
+Thu nhập không tăng vì người chơi click nhiều. Thu nhập tăng vì:
 
 - Hoàn thành job đúng hạn.
 - Nâng skill.
 - Giữ reputation cao.
 - Mua tool phù hợp.
 - Chọn niche chuyên môn.
+- Được promotion ở main job.
+- Đổi sang main job tốt hơn.
 
 Ví dụ niche:
 
@@ -749,7 +777,7 @@ Ví dụ niche:
 
 ### Investing tab
 
-`Investing` quản lý tiền dư và tài sản tài chính.
+`Investing` là nơi dùng tiền dư để mua/bán tài sản đầu tư. Tab này không phải nơi mở công ty; nó tập trung vào sở hữu tài sản.
 
 Nội dung chính:
 
@@ -757,8 +785,8 @@ Nội dung chính:
 - Savings.
 - Index fund.
 - Stocks.
-- Crypto/speculation.
-- Rental property.
+- Real estate.
+- Crypto.
 - Market event log.
 
 Mỗi asset nên hiển thị:
@@ -769,48 +797,54 @@ Mỗi asset nên hiển thị:
 - Liquidity.
 - Debt liên quan nếu có.
 
-Tab này phải giúp người chơi hiểu: tài sản đang tăng thật hay chỉ đang chịu rủi ro lớn.
+Stocks/index fund cho tăng trưởng tài sản. Real estate có thể tạo rent nhưng có mortgage, maintenance và vacancy risk. Crypto biến động mạnh, có thể tạo bước nhảy tài sản nhưng không được là chiến lược thắng ổn định.
+
+Tab này phải giúp người chơi hiểu: tài sản đang tăng thật, tạo cashflow, hay chỉ đang chịu rủi ro lớn.
 
 ### Business tab
 
-`Business` là bước nâng cấp từ freelancer sang hệ thống có scale.
+`Business` là nơi mở và vận hành kinh doanh. Business khác Investing: Investing là mua tài sản; Business là xây hệ thống tạo doanh thu bằng vốn, nhân sự, sản phẩm, khách hàng và vận hành.
 
 Nội dung chính:
 
 - Business ideas có thể mở.
 - Active businesses.
+- Startup cost.
 - Revenue.
 - Burn rate.
 - Runway.
 - Growth.
 - Staff/manager.
 - Owner time required.
+- Failure risk.
 
-Freelance có thể tiến hóa thành business:
+Ví dụ business:
 
-- Làm nhiều gig cùng loại.
-- Đạt reputation cao.
-- Mở freelance agency.
-- Thuê người làm bớt active work.
-- Chuyển active income thành semi-passive income.
+- Freelance agency.
+- Shop nhỏ.
+- App/SaaS startup.
+- Real estate service.
+- Investment fund nhỏ.
 
 Tab này phải phân biệt rõ:
 
 - Freelancer: bán thời gian của bản thân.
 - Business owner: xây hệ thống dùng vốn, nhân sự, reputation và risk.
+- Investor: mua tài sản trong `Investing`, không trực tiếp vận hành business.
 
 ### Items tab
 
-`Items` không phải shop vật phẩm đơn giản. Đây là nơi quản lý lifestyle và công cụ hỗ trợ run.
+`Items` là nơi tiêu tiền. Đây là money sink chính của game: người chơi đổi cashflow lấy tiện nghi, công cụ, bảo vệ rủi ro, cơ hội và chất lượng sống.
 
 Nhóm item:
 
 - Housing: family home, cheap room, apartment, premium condo.
-- Lifestyle: food quality, transport, gym, entertainment.
+- Transport: bicycle, motorbike, car, rideshare plan.
 - Tools: laptop, phone, software, vehicle, home office.
 - Insurance: health insurance, business insurance, property insurance.
 - Education assets: course bundle, certification exam, books, mentor access.
-- Quality-of-life purchases: giảm stress, tăng recovery, tăng social.
+- Lifestyle: food quality, gym, entertainment.
+- Luxury: watch, jewelry, club membership, vacation.
 
 Mỗi item phải có:
 
@@ -819,7 +853,7 @@ Mỗi item phải có:
 - Benefit.
 - Hidden risk hoặc maintenance.
 
-Item tốt không chỉ cộng chỉ số. Nó phải thay đổi tradeoff: laptop tốt tăng coding job success, xe tốt mở delivery/logistics job tốt hơn, insurance giảm rủi ro medical bill.
+Item tốt không chỉ cộng chỉ số. Nó phải thay đổi tradeoff: laptop tốt tăng coding job success, xe tốt mở delivery/logistics job tốt hơn, insurance giảm rủi ro medical bill, luxury tăng happiness/reputation nhưng dễ phá cashflow.
 
 ### Profile tab
 
@@ -889,15 +923,17 @@ Thứ tự làm prototype realtime:
 1. Tạo state cơ bản: age, day, month, year, cash, debt, income, expenses, health, energy, happiness, reputation, skills.
 2. Tạo game loop realtime với pause/play/speed.
 3. Tạo monthly settlement: lương, chi phí, nợ, investment return.
-4. Tạo bottom navigation 5 tab: Investing, Business, Earnings, Items, Profile.
-5. Tạo `Earnings` job board với active contracts, deadline, reward, energy cost, stress, success chance.
+4. Tạo bottom navigation 5 tab: Earnings, Investing, Items, Business, Profile.
+5. Tạo `Earnings` với 3 main job, 5 freelance gig, active contracts, deadline, reward, energy cost, stress, success chance.
 6. Tạo priority system 6 nhóm.
 7. Tạo event log và tab badges/cảnh báo.
-8. Tạo 5 freelance job, 4 course, 4 lifestyle/item, 4 investment.
-9. Tạo crisis warning.
-10. Tạo retirement check và end screen.
-11. Thêm business system đơn giản để nâng cấp từ freelancer lên agency/startup.
-12. Cân bằng để một run nhanh có thể thắng/thua rõ.
+8. Tạo `Investing` với stock/index, crypto và 1 rental property.
+9. Tạo `Items` với housing, laptop/phone, insurance, luxury/entertainment.
+10. Tạo `Business` với 1-2 business đơn giản.
+11. Tạo `Profile` với stats, skills, retirement progress và ending projection.
+12. Tạo crisis warning.
+13. Tạo retirement check và end screen.
+14. Cân bằng để một run nhanh có thể thắng/thua rõ.
 
 Prototype đầu tiên chỉ cần thú vị ở các lựa chọn:
 
@@ -905,12 +941,12 @@ Prototype đầu tiên chỉ cần thú vị ở các lựa chọn:
 - Sống rẻ hay tăng lifestyle.
 - Trả nợ hay đầu tư.
 - Nghỉ để hồi phục hay tiếp tục cày.
-- Nhận gig trả cao nhưng stress/deadline nặng hay chọn gig nhỏ để giữ reputation.
+- Giữ main job ổn định hay nhận thêm gig trả cao nhưng stress/deadline nặng.
 
 ## 21. Nguyên tắc cân bằng
 
 - Không có priority nào luôn đúng.
-- Work cao tạo tiền nhanh nhưng gây stress.
+- Earnings cao tạo tiền nhanh từ main job/freelance nhưng gây stress.
 - Study cao nghèo ngắn hạn nhưng tăng trần thu nhập.
 - Rest cao bảo vệ run nhưng chậm giàu.
 - Social cao mở cơ hội nhưng không trả hóa đơn ngay.
