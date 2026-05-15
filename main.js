@@ -1455,33 +1455,32 @@ function render() {
         }
     }
 
+    const headerInfo = {
+        'earnings': { heroLabel: 'Active Income', heroValue: `${formatMoney(hourlyRate)}/hr` },
+        'investing': { heroLabel: 'Portfolio Value', heroValue: formatMoney(getPortfolioValue()) },
+        'profile': { heroLabel: 'Available Cash', heroValue: formatMoney(gameState.cash) },
+        'business': { heroLabel: 'Business Profit', heroValue: `${formatMoney(getTotalBusinessIncomePerHour())}/s` },
+        'items': { heroLabel: 'Monthly Bills', heroValue: formatMoney(gameState.monthlyExpenses) }
+    };
+
+    const activeViewEl = document.querySelector('.view.active');
+    const activeView = activeViewEl ? activeViewEl.id.replace('view-', '') : 'profile';
+    const info = headerInfo[activeView] || headerInfo['profile'];
+
+    const activeSection = document.getElementById(`view-${activeView}`);
+    if (activeSection) {
+        const hLabel = activeSection.querySelector('.hero-label');
+        const hValue = activeSection.querySelector('.hero-value');
+        const hSubline = activeSection.querySelector('.cashflow-indicator');
+
+        setText(hLabel, info.heroLabel);
+        setText(hValue, info.heroValue);
+
+        const totalNetPerSec = hourlyRate + getTotalBusinessIncomePerHour();
+        setText(hSubline, `+${formatMoney(totalNetPerSec)}/s`);
+    }
+
     if (gameState.needsUIRender) {
-        // Update Header & Hero Card based on view
-        const activeViewEl = document.querySelector('.view.active');
-        const activeView = activeViewEl ? activeViewEl.id.replace('view-', '') : 'profile';
-
-        const headerInfo = {
-            'earnings': { heroLabel: 'Active Income', heroValue: `${formatMoney(hourlyRate)}/hr` },
-            'investing': { heroLabel: 'Portfolio Value', heroValue: formatMoney(getPortfolioValue()) },
-            'profile': { heroLabel: 'Available Cash', heroValue: formatMoney(gameState.cash) },
-            'business': { heroLabel: 'Business Profit', heroValue: `${formatMoney(getTotalBusinessIncomePerHour())}/s` },
-            'items': { heroLabel: 'Monthly Bills', heroValue: formatMoney(gameState.monthlyExpenses) }
-        };
-
-        const info = headerInfo[activeView] || headerInfo['profile'];
-
-        const activeSection = document.getElementById(`view-${activeView}`);
-        if (activeSection) {
-            const hLabel = activeSection.querySelector('.hero-label');
-            const hValue = activeSection.querySelector('.hero-value');
-            const hSubline = activeSection.querySelector('.cashflow-indicator');
-
-            setText(hLabel, info.heroLabel);
-            setText(hValue, info.heroValue);
-
-            const totalNetPerSec = hourlyRate + getTotalBusinessIncomePerHour();
-            setText(hSubline, `+${formatMoney(totalNetPerSec)}/s`);
-        }
 
         renderDynamicSections();
 
