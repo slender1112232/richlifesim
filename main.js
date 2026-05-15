@@ -952,13 +952,17 @@ function renderBusinessHome() {
             <div class="stat-tiles-row" style="margin-top:16px; margin-bottom: 0;">
                 <div class="stat-tile">
                     <div class="stat-tile-icon"><i data-lucide="bar-chart-3"></i></div>
-                    <div class="stat-tile-value">${gameState.miniMart.stage}</div>
-                    <div class="stat-tile-label">Stage</div>
+                    <div class="stat-tile-content">
+                        <div class="stat-tile-value">${gameState.miniMart.stage}</div>
+                        <div class="stat-tile-label">Stage</div>
+                    </div>
                 </div>
                 <div class="stat-tile wide">
                     <div class="stat-tile-icon"><i data-lucide="grid-2x2"></i></div>
-                    <div class="stat-tile-value">${escapeHTML(gameState.miniMart.category)}</div>
-                    <div class="stat-tile-label">Category</div>
+                    <div class="stat-tile-content">
+                        <div class="stat-tile-value">${escapeHTML(gameState.miniMart.category)}</div>
+                        <div class="stat-tile-label">Category</div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1212,11 +1216,18 @@ function render() {
 
         const info = headerInfo[activeView] || headerInfo['profile'];
 
-        setText(elements.heroLabel, info.heroLabel);
-        setText(elements.heroValue, info.heroValue);
+        const activeSection = document.getElementById(`view-${activeView}`);
+        if (activeSection) {
+            const hLabel = activeSection.querySelector('.hero-label');
+            const hValue = activeSection.querySelector('.hero-value');
+            const hSubline = activeSection.querySelector('.cashflow-indicator');
 
-        const totalNetPerSec = hourlyRate + getTotalBusinessIncomePerHour();
-        setText(elements.heroSubline, `+${formatMoney(totalNetPerSec)}/s`);
+            setText(hLabel, info.heroLabel);
+            setText(hValue, info.heroValue);
+            
+            const totalNetPerSec = hourlyRate + getTotalBusinessIncomePerHour();
+            setText(hSubline, `+${formatMoney(totalNetPerSec)}/s`);
+        }
 
         renderDynamicSections();
 

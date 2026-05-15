@@ -12,13 +12,12 @@
 <body>
     <div class="app-container">
         <main class="main-content">
-            <div class="hero-card glass-card" id="hero-stat-card">
-                <div class="hero-label" id="hero-label">Available Balance</div>
-                <div class="hero-value" id="hero-value">$0</div>
-                <div class="cashflow-indicator" id="hero-subline">+$0/sec</div>
-            </div>
-
             <section id="view-earnings" class="view fade-in-up">
+                <div class="hero-card glass-card">
+                    <div class="hero-label">Available Balance</div>
+                    <div class="hero-value">$0</div>
+                    <div class="cashflow-indicator">+$0/sec</div>
+                </div>
                 <h3 class="section-title">Main Jobs</h3>
                 <div id="main-jobs-list"></div>
 
@@ -27,6 +26,11 @@
             </section>
 
             <section id="view-investing" class="view fade-in-up">
+                <div class="hero-card glass-card">
+                    <div class="hero-label">Portfolio Value</div>
+                    <div class="hero-value">$0</div>
+                    <div class="cashflow-indicator">+$0/sec</div>
+                </div>
                 <div class="tile-grid" id="investment-list"></div>
 
                 <h3 class="section-title">Real Estate</h3>
@@ -44,23 +48,35 @@
                     </div>
                 </div>
 
+                <div class="hero-card glass-card" id="hero-stat-card">
+                    <div class="hero-label" id="hero-label">Available Balance</div>
+                    <div class="hero-value" id="hero-value">$0</div>
+                    <div class="cashflow-indicator" id="hero-subline">+$0/sec</div>
+                </div>
+
                 <div class="stat-tiles-row">
                     <div class="stat-tile">
                         <div class="stat-tile-icon"><i data-lucide="layers"></i></div>
-                        <div class="stat-tile-value" id="stat-tier-level">1</div>
-                        <div class="stat-tile-label">Tier</div>
+                        <div class="stat-tile-content">
+                            <div class="stat-tile-value" id="stat-tier-level">1</div>
+                            <div class="stat-tile-label">Tier</div>
+                        </div>
                     </div>
                     <div class="stat-tile wide">
                         <div class="stat-tile-icon"><i data-lucide="hand-coins"></i></div>
-                        <div class="stat-tile-value" id="stat-tap-value">$1</div>
-                        <div class="stat-tile-label">Per Tap</div>
+                        <div class="stat-tile-content">
+                            <div class="stat-tile-value" id="stat-tap-value">$1</div>
+                            <div class="stat-tile-label">Per Tap</div>
+                        </div>
                     </div>
                 </div>
 
                 <div class="upgrade-card-v2 glass-card">
-                    <div class="upgrade-card-icon"><i data-lucide="rocket"></i></div>
-                    <h4>Level Up Your Earnings</h4>
-                    <p id="upgrade-desc">Reach <span id="upgrade-cost-inline">$250</span> to unlock the next tier</p>
+                    <div class="upgrade-card-header">
+                        <div class="upgrade-card-icon"><i data-lucide="rocket"></i></div>
+                        <h4>Upgrade Earnings</h4>
+                    </div>
+                    <p id="upgrade-desc">Reach <span id="upgrade-cost-inline">$250</span> for next tier</p>
                     <div class="upgrade-progress-row">
                         <div class="stat-progress-bar">
                             <div class="stat-fill gold" id="upgrade-fill" style="width: 0%;"></div>
@@ -81,6 +97,11 @@
             </section>
 
             <section id="view-business" class="view fade-in-up">
+                <div class="hero-card glass-card">
+                    <div class="hero-label">Business Profit</div>
+                    <div class="hero-value">$0</div>
+                    <div class="cashflow-indicator">+$0/sec</div>
+                </div>
                 <div id="business-overview">
                     <h3 class="section-title">Startup Ideas</h3>
                     <div id="business-list"></div>
@@ -89,6 +110,11 @@
             </section>
 
             <section id="view-items" class="view fade-in-up">
+                <div class="hero-card glass-card">
+                    <div class="hero-label">Monthly Bills</div>
+                    <div class="hero-value">$0</div>
+                    <div class="cashflow-indicator">+$0/sec</div>
+                </div>
                 <div id="items-list-container">
                     <h3 class="section-title">Luxury Goods</h3>
                     <div class="empty-state">No items purchased yet.</div>
