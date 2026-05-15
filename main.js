@@ -388,9 +388,18 @@ function cacheElements() {
     elements.miniMartPanel = document.getElementById('mini-mart-panel');
     elements.upgradeFill = document.getElementById('upgrade-fill');
     elements.upgradeBtn = document.getElementById('upgrade-btn');
-    elements.upgradeTier = document.getElementById('upgrade-tier');
-    elements.upgradeCostLabel = document.getElementById('upgrade-cost-label');
     elements.upgradeBtnText = document.getElementById('upgrade-btn-text');
+    elements.upgradeCostInline = document.getElementById('upgrade-cost-inline');
+    
+    // Profile stat tiles
+    elements.profileRank = document.getElementById('profile-rank');
+    elements.statTierLevel = document.getElementById('stat-tier-level');
+    elements.statTapValue = document.getElementById('stat-tap-value');
+    
+    // Hero card
+    elements.heroLabel = document.getElementById('hero-label');
+    elements.heroValue = document.getElementById('hero-value');
+    elements.heroSubline = document.getElementById('hero-subline');
 }
 
 function updateWarnings() {
@@ -928,37 +937,70 @@ function renderBusinessBackButton(targetAction = 'closeBusinessPanel') {
 function renderBusinessHome() {
     const companyCount = gameState.miniMart.isCreated ? 1 : 0;
     const incomePerHour = getTotalBusinessIncomePerHour();
+    
     const companyCard = gameState.miniMart.isCreated ? `
-        <div class="business-company-card" data-action="openMiniMart">
-            <div class="business-category-icon shop"><i data-lucide="shopping-basket"></i></div>
-            <div class="business-company-main">
-                <h3>${escapeHTML(gameState.miniMart.name)}</h3>
-                <p>Shop</p>
-                <div class="business-company-meta">
-                    <span><i data-lucide="bar-chart-3"></i>${gameState.miniMart.stage} of 10</span>
+        <div class="biz-company-card glass-card" data-action="openMiniMart">
+            <div class="biz-company-header">
+                <div class="biz-company-icon"><i data-lucide="shopping-basket"></i></div>
+                <div>
+                    <h3>${escapeHTML(gameState.miniMart.name)}</h3>
+                    <span class="biz-company-type">Shop</span>
                 </div>
-                <strong>${formatMoney(gameState.miniMart.incomePerHour)} <span>per second</span></strong>
+                <div class="biz-chevron"><i data-lucide="chevron-right"></i></div>
             </div>
-            <div class="business-chevron"><i data-lucide="chevron-right"></i></div>
+
+            <div class="stat-tiles-row" style="margin-top:16px; margin-bottom: 0;">
+                <div class="stat-tile">
+                    <div class="stat-tile-icon"><i data-lucide="bar-chart-3"></i></div>
+                    <div class="stat-tile-value">${gameState.miniMart.stage}</div>
+                    <div class="stat-tile-label">Stage</div>
+                </div>
+                <div class="stat-tile wide">
+                    <div class="stat-tile-icon"><i data-lucide="grid-2x2"></i></div>
+                    <div class="stat-tile-value">${escapeHTML(gameState.miniMart.category)}</div>
+                    <div class="stat-tile-label">Category</div>
+                </div>
+            </div>
         </div>
-    ` : '<div class="empty-state">No companies yet. Start with a Mini Mart.</div>';
+
+        <div class="biz-invest-card glass-card">
+            <div class="biz-invest-icon"><i data-lucide="store"></i></div>
+            <h4>Opening of new sales outlets</h4>
+            <div class="biz-invest-row">
+                <span>Income per second</span>
+                <strong>${formatMoney(gameState.miniMart.incomePerHour)}</strong>
+            </div>
+            <div class="biz-invest-row accent">
+                <span><i data-lucide="arrow-up" style="width:14px;height:14px;display:inline;vertical-align:-2px;"></i> Expected profit growth</span>
+            </div>
+        </div>
+    ` : `
+        <div class="biz-empty-state glass-card">
+            <div class="biz-empty-icon"><i data-lucide="building-2"></i></div>
+            <h4>Start Your Empire</h4>
+            <p>Open your first business and start earning passive income.</p>
+        </div>
+    `;
 
     setHTML(elements.businessOverview, `
-        <div class="business-flow-screen">
-            <h2 class="business-screen-title">Business</h2>
-            <div class="business-income-card glass-card">
-                <strong>${formatMoney(incomePerHour)}</strong>
-                <span>Total income per second</span>
+        <div class="biz-home">
+            <div class="biz-income-hero glass-card">
+                <span class="biz-income-label">Total income per second</span>
+                <strong class="biz-income-value">${formatMoney(incomePerHour)}</strong>
             </div>
-            <div class="business-action-grid">
-                <button class="business-primary-btn" type="button" data-action="openBusinessCategory">Start a business</button>
-                <button class="business-secondary-btn" type="button" data-action="miniMartPlaceholder">Business mergers</button>
+
+            <div class="biz-section-head">
+                <h3>My Companies</h3>
+                <span class="biz-count">${companyCount}/10</span>
             </div>
-            <div class="business-section-heading">
-                <h3>My companies</h3>
-                <span>${companyCount}/10</span>
-            </div>
+
             ${companyCard}
+
+            <button class="biz-open-btn" type="button" data-action="openBusinessCategory">
+                <i data-lucide="plus-circle"></i>
+                Open new outlets
+            </button>
+            <div class="biz-balance-line">Balance: <strong>${formatMoney(gameState.cash)}</strong></div>
         </div>
     `);
 }
@@ -1157,14 +1199,24 @@ function render() {
     }
 
     if (gameState.needsUIRender) {
-        setText(elements.earningsRate, `${formatMoney(hourlyRate)}/hr`);
-        setText(elements.portfolioValue, formatMoney(getPortfolioValue()));
-        setText(elements.totalExpenses, formatMoney(gameState.monthlyExpenses));
-        setText(elements.businessProfit, `${formatSignedMoney(gameState.businessProfit)}/mo`);
-        setText(elements.earningsSub, `${currentJob ? currentJob.title : 'Unemployed'} | ${gameState.activeContracts.length} active contracts`);
-        setText(elements.investingSub, `Passive Income: ${formatMoney(gameState.passiveIncome)}/mo`);
-        setText(elements.itemsSub, `${gameState.ownedItems.length} owned | Item costs ${formatMoney(getItemMonthlyCost())}/mo`);
-        setText(elements.businessSub, `${gameState.activeBusinesses.length} active businesses`);
+        // Update Header & Hero Card based on view
+        const activeView = document.querySelector('.view.active').id.replace('view-', '');
+        
+        const headerInfo = {
+            'earnings': { heroLabel: 'Active Income', heroValue: `${formatMoney(hourlyRate)}/hr` },
+            'investing': { heroLabel: 'Portfolio Value', heroValue: formatMoney(getPortfolioValue()) },
+            'profile': { heroLabel: 'Available Cash', heroValue: formatMoney(gameState.cash) },
+            'business': { heroLabel: 'Business Profit', heroValue: `${formatMoney(getTotalBusinessIncomePerHour())}/s` },
+            'items': { heroLabel: 'Monthly Bills', heroValue: formatMoney(gameState.monthlyExpenses) }
+        };
+
+        const info = headerInfo[activeView] || headerInfo['profile'];
+
+        setText(elements.heroLabel, info.heroLabel);
+        setText(elements.heroValue, info.heroValue);
+
+        const totalNetPerSec = hourlyRate + getTotalBusinessIncomePerHour();
+        setText(elements.heroSubline, `+${formatMoney(totalNetPerSec)}/s`);
 
         renderDynamicSections();
 
@@ -1173,11 +1225,16 @@ function render() {
             if (elements.upgradeFill) elements.upgradeFill.style.width = `${progress}%`;
 
             const tierName = TIER_NAMES[gameState.tapLevel - 1] || "Elite";
-            if (elements.upgradeTier) elements.upgradeTier.textContent = `${tierName} • Tap: ${formatMoney(gameState.tapValue)}`;
-            if (elements.upgradeCostLabel) elements.upgradeCostLabel.textContent = `Progress`;
+            
+            // Update new profile elements
+            setText(elements.profileRank, tierName);
+            setText(elements.statTierLevel, gameState.tapLevel);
+            setText(elements.statTapValue, formatMoney(gameState.tapValue));
+            if (elements.upgradeCostInline) elements.upgradeCostInline.textContent = formatMoney(gameState.upgradeCost);
 
             if (elements.upgradeBtnText) {
-                elements.upgradeBtnText.textContent = `Level Up (${formatMoney(gameState.upgradeCost)})`;
+                const canUpgrade = gameState.cash >= gameState.upgradeCost;
+                elements.upgradeBtnText.textContent = canUpgrade ? `Upgrade — ${formatMoney(gameState.upgradeCost)}` : `Need ${formatMoney(gameState.upgradeCost)}`;
             }
 
             if (elements.upgradeBtn) {

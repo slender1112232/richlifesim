@@ -12,31 +12,21 @@
 <body>
     <div class="app-container">
         <main class="main-content">
+            <div class="hero-card glass-card" id="hero-stat-card">
+                <div class="hero-label" id="hero-label">Available Balance</div>
+                <div class="hero-value" id="hero-value">$0</div>
+                <div class="cashflow-indicator" id="hero-subline">+$0/sec</div>
+            </div>
 
             <section id="view-earnings" class="view fade-in-up">
-                <div class="glass-card primary-header-card">
-                    <div class="header-label">Active Income</div>
-                    <div class="header-value" id="earnings-rate">$0/hr</div>
-                    <div class="header-sub" id="earnings-sub">Main Job: Unemployed</div>
-                </div>
-
                 <h3 class="section-title">Main Jobs</h3>
                 <div id="main-jobs-list"></div>
 
                 <h3 class="section-title">Freelance Board</h3>
                 <div id="freelance-list"></div>
-
-                <h3 class="section-title">Active Contracts</h3>
-                <div id="active-contracts-list"></div>
             </section>
 
             <section id="view-investing" class="view fade-in-up">
-                <div class="glass-card primary-header-card">
-                    <div class="header-label">Portfolio Value</div>
-                    <div class="header-value" id="portfolio-value">$0</div>
-                    <div class="header-sub" id="investing-sub">Passive Income: $0/mo</div>
-                </div>
-
                 <div class="tile-grid" id="investment-list"></div>
 
                 <h3 class="section-title">Real Estate</h3>
@@ -44,89 +34,88 @@
             </section>
 
             <section id="view-profile" class="view active fade-in-up">
-                <div class="glass-card profile-card">
+                <div class="profile-row">
                     <div class="avatar-ring">
                         <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="Avatar">
                     </div>
-                    <h2>John Doe</h2>
-
-                    <div class="main-balance-container">
-                        <div class="balance-label">Available Cash</div>
-                        <div class="main-balance-value" id="balance">$0</div>
-                        <div class="cashflow-indicator" id="cashflow-label">+$0/mo</div>
+                    <div class="profile-name-block">
+                        <h2>John Doe</h2>
+                        <span class="profile-rank" id="profile-rank">Scavenger</span>
                     </div>
+                </div>
 
-                    <div class="upgrade-container glass-card">
-                        <div class="upgrade-info">
-                            <span id="upgrade-tier">Tier 1 • Tap: $5</span>
-                            <span id="upgrade-cost-label">Next: $500</span>
-                        </div>
-                        <div class="upgrade-action-row">
-                            <div class="stat-progress-bar">
-                                <div class="stat-fill gold" id="upgrade-fill" style="width: 0%;"></div>
-                            </div>
-                            <button class="upgrade-btn" id="upgrade-btn" disabled>
-                                <i data-lucide="trending-up"></i>
-                                <span id="upgrade-btn-text">Level Up ($500)</span>
-                            </button>
+                <div class="stat-tiles-row">
+                    <div class="stat-tile">
+                        <div class="stat-tile-icon"><i data-lucide="layers"></i></div>
+                        <div class="stat-tile-value" id="stat-tier-level">1</div>
+                        <div class="stat-tile-label">Tier</div>
+                    </div>
+                    <div class="stat-tile wide">
+                        <div class="stat-tile-icon"><i data-lucide="hand-coins"></i></div>
+                        <div class="stat-tile-value" id="stat-tap-value">$1</div>
+                        <div class="stat-tile-label">Per Tap</div>
+                    </div>
+                </div>
+
+                <div class="upgrade-card-v2 glass-card">
+                    <div class="upgrade-card-icon"><i data-lucide="rocket"></i></div>
+                    <h4>Level Up Your Earnings</h4>
+                    <p id="upgrade-desc">Reach <span id="upgrade-cost-inline">$250</span> to unlock the next tier</p>
+                    <div class="upgrade-progress-row">
+                        <div class="stat-progress-bar">
+                            <div class="stat-fill gold" id="upgrade-fill" style="width: 0%;"></div>
                         </div>
                     </div>
+                    <button class="upgrade-cta-btn" id="upgrade-btn" disabled>
+                        <i data-lucide="arrow-up-circle"></i>
+                        <span id="upgrade-btn-text">Upgrade</span>
+                    </button>
                 </div>
 
                 <div class="click-zone" id="click-zone">
                     <div class="click-hint">
-                        <i data-lucide="mouse-pointer-2"></i>
+                        <i data-lucide="pointer"></i>
                         <span>Tap to Earn</span>
                     </div>
                 </div>
             </section>
 
-            <section id="view-items" class="view fade-in-up">
-                <div class="glass-card primary-header-card">
-                    <div class="header-label">Monthly Expenses</div>
-                    <div class="header-value" id="total-expenses">$0</div>
-                    <div class="header-sub" id="items-sub">Basic Living Costs</div>
-                </div>
-
-                <div class="view-spacer"></div>
-            </section>
-
             <section id="view-business" class="view fade-in-up">
                 <div id="business-overview">
-                    <div class="glass-card primary-header-card">
-                        <div class="header-label">Business Profit</div>
-                        <div class="header-value" id="business-profit">$0/mo</div>
-                        <div class="header-sub" id="business-sub">0 Active Businesses</div>
-                    </div>
-
                     <h3 class="section-title">Startup Ideas</h3>
                     <div id="business-list"></div>
                 </div>
-
                 <div id="mini-mart-panel" class="business-detail-panel"></div>
+            </section>
+
+            <section id="view-items" class="view fade-in-up">
+                <div id="items-list-container">
+                    <h3 class="section-title">Luxury Goods</h3>
+                    <div class="empty-state">No items purchased yet.</div>
+                </div>
             </section>
         </main>
 
         <nav class="nav-bar glass-panel">
             <div class="nav-item" data-view="earnings">
                 <i data-lucide="zap"></i>
-                <span>Earnings</span>
+                <span>Work</span>
             </div>
             <div class="nav-item" data-view="investing">
                 <i data-lucide="trending-up"></i>
-                <span>Investing</span>
+                <span>Invest</span>
             </div>
             <div class="nav-item active" data-view="profile">
                 <i data-lucide="user"></i>
-                <span>Profile</span>
+                <span>Me</span>
             </div>
             <div class="nav-item" data-view="business">
                 <i data-lucide="briefcase"></i>
-                <span>Business</span>
+                <span>Biz</span>
             </div>
             <div class="nav-item" data-view="items">
                 <i data-lucide="shopping-cart"></i>
-                <span>Items</span>
+                <span>Shop</span>
             </div>
         </nav>
     </div>
