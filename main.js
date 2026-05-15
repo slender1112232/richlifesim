@@ -1583,9 +1583,8 @@ function setupNavigation() {
                 window.navigator.vibrate(10);
             }
 
-            gameState.needsUIRender = true;
-            render();
-        });
+        render();
+    });
     });
 }
 
@@ -1604,7 +1603,6 @@ function setupClicker() {
             window.navigator.vibrate(10);
         }
 
-        gameState.needsUIRender = true;
         render();
     });
 
