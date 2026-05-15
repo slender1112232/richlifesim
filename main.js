@@ -870,7 +870,6 @@ function renderBusinessHome() {
 
     setHTML(elements.businessOverview, `
         <div class="business-flow-screen">
-            <div class="business-inline-toast">${escapeHTML(gameState.statusMessage)}</div>
             <h2 class="business-screen-title">Business</h2>
             <div class="business-income-card glass-card">
                 <strong>${formatMoney(incomePerHour)}</strong>
@@ -896,7 +895,6 @@ function renderBusinessHome() {
 function renderBusinessCategory() {
     setHTML(elements.miniMartPanel, `
         <div class="business-flow-screen">
-            <div class="business-inline-toast">${escapeHTML(gameState.statusMessage)}</div>
             ${renderBusinessBackButton('closeBusinessPanel')}
             <h2 class="business-screen-title">Choose a new business category</h2>
             <div class="business-category-grid">
@@ -923,7 +921,6 @@ function renderBusinessShopType() {
 
     setHTML(elements.miniMartPanel, `
         <div class="business-flow-screen">
-            <div class="business-inline-toast">${escapeHTML(gameState.statusMessage)}</div>
             ${renderBusinessBackButton('openBusinessCategory')}
             <h2 class="business-screen-title">Choose the type of shop</h2>
             <div class="business-type-list">${rows}</div>
@@ -935,7 +932,6 @@ function renderBusinessName() {
     const shopType = getShopType();
     setHTML(elements.miniMartPanel, `
         <div class="business-flow-screen">
-            <div class="business-inline-toast">${escapeHTML(gameState.statusMessage)}</div>
             ${renderBusinessBackButton('selectBusinessCategory')}
             <h2 class="business-screen-title">Enter shop name</h2>
             <label class="business-name-field">
@@ -957,7 +953,6 @@ function renderMiniMartDetail() {
     const taxPerHour = miniMart.incomePerHour * 0.05;
     setHTML(elements.miniMartPanel, `
         <div class="business-flow-screen">
-            <div class="business-inline-toast">${escapeHTML(gameState.statusMessage)}</div>
             <div class="business-detail-top">
                 ${renderBusinessBackButton('closeBusinessPanel')}
                 <button class="business-icon-btn" type="button" data-action="miniMartPlaceholder"><i data-lucide="pencil"></i></button>
