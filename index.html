@@ -3,164 +3,159 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Rich Life Simulator - Premium UI</title>
+    <title>Rich Life Simulator - Realtime Foundation</title>
     <link rel="stylesheet" href="style.css">
-    <!-- Lucide Icons CDN -->
     <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
     <div class="app-container">
-        <!-- Status Bar -->
         <div class="status-bar">
-            <div class="stat-item">
-                <span>❤️</span>
-                <div class="stat-progress">
-                    <div class="stat-fill health" style="width: 85%;"></div>
-                </div>
-            </div>
-            <div class="stat-item">
-                <span>😊</span>
-                <div class="stat-progress">
-                    <div class="stat-fill happiness" style="width: 60%;"></div>
-                </div>
-            </div>
-            <div class="stat-item">
-                <span>🍔</span>
-                <div class="stat-progress">
-                    <div class="stat-fill hunger" style="width: 45%;"></div>
-                </div>
-            </div>
-            <div class="stat-item">
-                <span>⚡</span>
-                <div class="stat-progress">
-                    <div class="stat-fill energy" style="width: 90%;"></div>
-                </div>
-            </div>
             <div class="money-display" id="balance">$1,250</div>
+            <div class="time-control-panel glass-card">
+                <div>
+                    <div class="time-label" id="time-label">Age 18 - Y1 M1 D1</div>
+                    <div class="cashflow-label" id="cashflow-label">Cashflow +$250/mo</div>
+                </div>
+                <div class="speed-controls" aria-label="Simulation speed controls">
+                    <button class="speed-btn active" type="button" data-speed="1">1x</button>
+                    <button class="speed-btn" type="button" data-speed="3">3x</button>
+                    <button class="speed-btn" type="button" data-speed="10">10x</button>
+                    <button class="speed-btn" type="button" data-pause="true">Pause</button>
+                </div>
+            </div>
         </div>
 
-        <!-- Main Content -->
         <main class="main-content">
-            <!-- Profile View -->
             <section id="view-profile" class="view active fade-in-up">
-                <div class="glass-card" style="margin-bottom: 20px; text-align: center;">
-                    <div style="width: 100px; height: 100px; background: linear-gradient(135deg, #d4af37, #00d2ff); border-radius: 50%; margin: 0 auto 16px auto; border: 4px solid var(--card-border); overflow: hidden;">
-                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="Avatar" style="width: 100%;">
+                <div class="glass-card profile-card">
+                    <div class="avatar-ring">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Felix" alt="Avatar">
                     </div>
-                    <h2 style="font-size: 24px; margin-bottom: 4px;">John Doe</h2>
-                    <p style="color: var(--text-secondary); font-size: 14px;">Age: 18 | High School Student</p>
+                    <h2>John Doe</h2>
+                    <p id="profile-summary">Age 18 | Realtime foundation</p>
+
+                    <div class="profile-stats">
+                        <div class="profile-stat">
+                            <div class="profile-stat-label">
+                                <span>Health</span>
+                                <strong id="health-value">85</strong>
+                            </div>
+                            <div class="stat-progress">
+                                <div class="stat-fill health" id="health-fill" style="width: 85%;"></div>
+                            </div>
+                        </div>
+                        <div class="profile-stat">
+                            <div class="profile-stat-label">
+                                <span>Happiness</span>
+                                <strong id="happiness-value">60</strong>
+                            </div>
+                            <div class="stat-progress">
+                                <div class="stat-fill happiness" id="happiness-fill" style="width: 60%;"></div>
+                            </div>
+                        </div>
+                        <div class="profile-stat">
+                            <div class="profile-stat-label">
+                                <span>Cashflow</span>
+                                <strong id="cashflow-value">+$250</strong>
+                            </div>
+                            <div class="stat-progress">
+                                <div class="stat-fill cashflow" id="cashflow-fill" style="width: 60%;"></div>
+                            </div>
+                        </div>
+                        <div class="profile-stat">
+                            <div class="profile-stat-label">
+                                <span>Energy</span>
+                                <strong id="energy-value">90</strong>
+                            </div>
+                            <div class="stat-progress">
+                                <div class="stat-fill energy" id="energy-fill" style="width: 90%;"></div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <h3 style="margin: 24px 0 16px 4px; font-size: 18px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 1px;">Recent Assets</h3>
-                <div class="glass-card" style="display: flex; align-items: center; gap: 16px; margin-bottom: 12px;">
-                    <div style="background: rgba(0, 210, 255, 0.1); padding: 12px; border-radius: 12px;">
-                        <i data-lucide="smartphone" style="color: var(--accent-blue);"></i>
+                <div class="glass-card list-row">
+                    <div class="row-icon gold">
+                        <i data-lucide="wallet"></i>
                     </div>
-                    <div style="flex-grow: 1;">
-                        <h4 style="font-size: 16px;">Old Smartphone</h4>
-                        <p style="color: var(--text-secondary); font-size: 12px;">Communicate with friends</p>
+                    <div class="row-copy">
+                        <h4>Monthly Settlement</h4>
+                        <p id="settlement-money">Income $900 | Expenses $650 | Debt $0</p>
                     </div>
-                    <div style="font-weight: 700; color: var(--text-secondary);">USED</div>
-                </div>
-
-                <div class="glass-card" style="display: flex; align-items: center; gap: 16px; margin-bottom: 12px;">
-                    <div style="background: rgba(212, 175, 55, 0.1); padding: 12px; border-radius: 12px;">
-                        <i data-lucide="home" style="color: var(--accent-gold);"></i>
-                    </div>
-                    <div style="flex-grow: 1;">
-                        <h4 style="font-size: 16px;">Parents' House</h4>
-                        <p style="color: var(--text-secondary); font-size: 12px;">Free living, no privacy</p>
-                    </div>
-                    <div style="font-weight: 700; color: var(--accent-gold);">OWNED</div>
+                    <div class="row-value gold-text" id="settlement-cashflow">+$250</div>
                 </div>
             </section>
 
-            <!-- Work View -->
             <section id="view-work" class="view fade-in-up">
-                <h2 style="margin: 20px 0 20px 4px;">Activities</h2>
-                
-                <div class="glass-card" style="display: flex; align-items: center; gap: 16px; margin-bottom: 12px;">
-                    <div style="background: rgba(76, 175, 80, 0.1); padding: 12px; border-radius: 12px;">
-                        <i data-lucide="briefcase" style="color: #4caf50;"></i>
+                <h2 class="view-title">Activities</h2>
+                <div class="glass-card list-row">
+                    <div class="row-icon green">
+                        <i data-lucide="briefcase"></i>
                     </div>
-                    <div style="flex-grow: 1;">
-                        <h4 style="font-size: 16px;">Delivery Driver</h4>
-                        <p style="color: var(--text-secondary); font-size: 12px;">Earn $20/hr | -10 Energy</p>
+                    <div class="row-copy">
+                        <h4>Main Job</h4>
+                        <p>Phase 2 will add jobs and freelance contracts.</p>
                     </div>
-                    <button class="glass-panel" style="padding: 8px 16px; color: white; cursor: pointer; border-radius: 12px; font-weight: 600;">WORK</button>
+                    <button class="glass-panel action-btn" type="button" data-coming-soon="Earnings systems arrive in Phase 2.">SOON</button>
                 </div>
 
-                <div class="glass-card" style="display: flex; align-items: center; gap: 16px; margin-bottom: 12px;">
-                    <div style="background: rgba(0, 210, 255, 0.1); padding: 12px; border-radius: 12px;">
-                        <i data-lucide="graduation-cap" style="color: var(--accent-blue);"></i>
+                <div class="glass-card list-row">
+                    <div class="row-icon blue">
+                        <i data-lucide="graduation-cap"></i>
                     </div>
-                    <div style="flex-grow: 1;">
-                        <h4 style="font-size: 16px;">University Course</h4>
-                        <p style="color: var(--text-secondary); font-size: 12px;">Cost $500 | +5 Smart</p>
+                    <div class="row-copy">
+                        <h4>Study</h4>
+                        <p>Skills are tracked, but courses unlock later.</p>
                     </div>
-                    <button class="glass-panel" style="padding: 8px 16px; color: white; cursor: pointer; border-radius: 12px; font-weight: 600;">STUDY</button>
-                </div>
-
-                <div class="glass-card" style="display: flex; align-items: center; gap: 16px; margin-bottom: 12px;">
-                    <div style="background: rgba(255, 77, 77, 0.1); padding: 12px; border-radius: 12px;">
-                        <i data-lucide="zap" style="color: #ff4d4d;"></i>
-                    </div>
-                    <div style="flex-grow: 1;">
-                        <h4 style="font-size: 16px;">Pickpocket</h4>
-                        <p style="color: var(--text-secondary); font-size: 12px;">Earn $100 | Risk 25%</p>
-                    </div>
-                    <button class="glass-panel" style="padding: 8px 16px; color: white; cursor: pointer; border-radius: 12px; font-weight: 600; border-color: rgba(255, 77, 77, 0.3);">DO IT</button>
+                    <button class="glass-panel action-btn" type="button" data-coming-soon="Study systems arrive after the realtime foundation.">SOON</button>
                 </div>
             </section>
 
-            <!-- Assets View -->
             <section id="view-assets" class="view fade-in-up">
-                <h2 style="margin: 20px 0 20px 4px;">My Portfolio</h2>
-                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
-                    <div class="glass-card" style="text-align: center;">
-                        <i data-lucide="car" style="width: 32px; height: 32px; color: var(--accent-gold); margin-bottom: 8px;"></i>
-                        <h4 style="font-size: 14px;">Vehicles</h4>
-                        <p style="font-size: 12px; color: var(--text-secondary);">0 Owned</p>
+                <h2 class="view-title">My Portfolio</h2>
+                <div class="tile-grid">
+                    <div class="glass-card tile">
+                        <i data-lucide="trending-up"></i>
+                        <h4>Stocks</h4>
+                        <p>Phase 2+</p>
                     </div>
-                    <div class="glass-card" style="text-align: center;">
-                        <i data-lucide="building-2" style="width: 32px; height: 32px; color: var(--accent-blue); margin-bottom: 8px;"></i>
-                        <h4 style="font-size: 14px;">Real Estate</h4>
-                        <p style="font-size: 12px; color: var(--text-secondary);">1 Owned</p>
+                    <div class="glass-card tile">
+                        <i data-lucide="building-2"></i>
+                        <h4>Real Estate</h4>
+                        <p>Phase 2+</p>
                     </div>
-                    <div class="glass-card" style="text-align: center;">
-                        <i data-lucide="trending-up" style="width: 32px; height: 32px; color: #4caf50; margin-bottom: 8px;"></i>
-                        <h4 style="font-size: 14px;">Stocks</h4>
-                        <p style="font-size: 12px; color: var(--text-secondary);">$0.00</p>
+                    <div class="glass-card tile">
+                        <i data-lucide="coins"></i>
+                        <h4>Crypto</h4>
+                        <p>Phase 2+</p>
                     </div>
-                    <div class="glass-card" style="text-align: center;">
-                        <i data-lucide="gem" style="width: 32px; height: 32px; color: #ff00ff; margin-bottom: 8px;"></i>
-                        <h4 style="font-size: 14px;">Luxury</h4>
-                        <p style="font-size: 12px; color: var(--text-secondary);">0 Items</p>
+                    <div class="glass-card tile">
+                        <i data-lucide="landmark"></i>
+                        <h4>Savings</h4>
+                        <p>Phase 2+</p>
                     </div>
                 </div>
             </section>
 
-            <!-- Shop View -->
             <section id="view-shop" class="view fade-in-up">
-                <h2 style="margin: 20px 0 20px 4px;">Black Market</h2>
-                <div class="glass-card" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                    <div>
-                        <h4 style="font-size: 16px;">Super Vitamin</h4>
-                        <p style="color: var(--text-secondary); font-size: 12px;">Restores 100% Energy</p>
+                <h2 class="view-title">Items</h2>
+                <div class="glass-card list-row">
+                    <div class="row-copy">
+                        <h4>Insurance</h4>
+                        <p>Risk protection unlocks in a later phase.</p>
                     </div>
-                    <button class="glass-panel" style="padding: 10px 20px; color: var(--accent-gold); border-color: var(--accent-gold); font-weight: 700;">$50</button>
+                    <button class="glass-panel action-btn" type="button" data-coming-soon="Items arrive in Phase 2.">$50</button>
                 </div>
-                <div class="glass-card" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                    <div>
-                        <h4 style="font-size: 16px;">Lottery Ticket</h4>
-                        <p style="color: var(--text-secondary); font-size: 12px;">Chance to win $1M</p>
+                <div class="glass-card list-row">
+                    <div class="row-copy">
+                        <h4>Lifestyle</h4>
+                        <p>Spending choices will affect recovery and cashflow.</p>
                     </div>
-                    <button class="glass-panel" style="padding: 10px 20px; color: var(--accent-gold); border-color: var(--accent-gold); font-weight: 700;">$10</button>
+                    <button class="glass-panel action-btn" type="button" data-coming-soon="Lifestyle arrives in Phase 2.">$100</button>
                 </div>
             </section>
         </main>
 
-        <!-- Navigation Bar -->
         <nav class="nav-bar glass-panel">
             <div class="nav-item active" data-view="profile">
                 <i data-lucide="user"></i>
