@@ -10,12 +10,13 @@ Tài liệu này mô tả hệ thống **Kinh doanh (Business)** sau rebalance t
 | Chỉ số | Ý nghĩa |
 | :--- | :--- |
 | **Gross Income** | Tổng thu nhập business tạo ra mỗi giây trước khi xét thuế hiển thị. |
-| **Business Tax** | Chỉ số thuế được tính theo bracket dựa trên tổng profit business hiện tại. Tax vẫn giữ hành vi cũ: được tính và hiển thị, còn cash tick theo giây vẫn cộng gross business income. |
+| **Business Tax** | Thuế được tính theo bracket dựa trên tổng profit business hiện tại. Tax được trừ khỏi cash tick và khỏi ROI earnings. |
 | **Capitalization** | Tổng vốn hóa của business, gồm chi phí mở ban đầu và chi phí đã bỏ ra để nâng cấp. |
-| **Earnings All Time** | Tổng doanh thu vận hành mà business đã tạo ra từ lúc được mở. |
+| **Earnings All Time** | Tổng doanh thu vận hành sau thuế mà business đã tạo ra từ lúc được mở. |
 | **Break-even** | Business được xem là hoàn vốn khi `Earnings All Time >= Capitalization`. |
 | **Liquidation** | Khi bán business, bạn nhận lại **70% capitalization**. |
 | **Archive** | Level 10 business có thể được archive để đưa vào inventory làm nguyên liệu merge. Business đã archive không còn tạo income. |
+| **Net Worth** | Tài sản ròng tính cash, portfolio và **70% liquidation value** của active businesses, trừ debt. |
 
 ---
 
@@ -103,7 +104,7 @@ Tax formula không đổi:
 | `< $50,000/s` | `15%` |
 | `>= $50,000/s` | `30%` |
 
-Lưu ý: tax hiện là chỉ số tính/hiển thị trong UI. Cash tăng theo giây vẫn dựa trên gross business income.
+Tax được trừ khỏi cash tăng theo giây. ROI trong Management cũng dùng earnings sau thuế để khớp với tiền thật người chơi nhận được.
 
 ---
 
@@ -111,11 +112,11 @@ Lưu ý: tax hiện là chỉ số tính/hiển thị trong UI. Cash tăng theo 
 
 Màn hình **Management** có card **Break-even** để cho biết business đã hoàn vốn vận hành chưa:
 
-- **Profitable:** `earningsAllTime` đã lớn hơn hoặc bằng `capitalization`.
+- **Profitable:** `earningsAllTime` sau thuế đã lớn hơn hoặc bằng `capitalization`.
 - **Not yet:** business vẫn cần thêm doanh thu để bù đủ vốn mở shop và vốn nâng cấp.
 - **Profit / To break even:** hiển thị số tiền đã lời hoặc còn thiếu để hoàn vốn.
 - **Earned / Invested:** so sánh doanh thu tích lũy với tổng vốn đã bỏ vào business.
-- **ETA:** ước tính thời gian còn lại để hoàn vốn theo revenue/second hiện tại. Khi đã hoàn vốn, card hiển thị `Paid back`.
+- **ETA:** ước tính thời gian còn lại để hoàn vốn theo revenue/second sau thuế hiện tại. Khi đã hoàn vốn, card hiển thị `Paid back`.
 
 Nâng cấp business làm `capitalization` tăng thêm, nên một shop đã hoàn vốn có thể quay lại trạng thái **Not yet** nếu chi phí nâng cấp mới lớn hơn phần profit tích lũy.
 
@@ -127,4 +128,4 @@ Nâng cấp business làm `capitalization` tăng thêm, nên một shop đã ho�
 - Bán business trả lại **70% capitalization**.
 - Upgrade cost được tính từ opening cost nhân với `costMult` của cấp tiếp theo.
 - `incomePerHour` trong code hiện đang được UI/game loop dùng như income mỗi giây.
-- ROI trong Management là hoàn vốn vận hành, không tính tiền bán lại 70%.
+- ROI trong Management là hoàn vốn vận hành sau thuế, không tính tiền bán lại 70%.

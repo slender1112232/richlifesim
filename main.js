@@ -193,6 +193,7 @@ gameState.businessInventory = {
 
 const elements = {};
 let lastFrameTime = performance.now();
+let lastBusinessDetailRefresh = 0;
 
 function clamp(value, min, max) {
     return Math.max(min, Math.min(max, value));
@@ -249,7 +250,9 @@ function getBusinessBreakEvenInfo(biz) {
     const profit = earned - capitalInvested;
     const remaining = Math.max(0, capitalInvested - earned);
     const roiPercent = capitalInvested > 0 ? (earned / capitalInvested) * 100 : 0;
-    const paybackSeconds = remaining > 0 && biz.incomePerHour > 0 ? remaining / biz.incomePerHour : 0;
+    const taxRate = getBusinessTaxRate(getTotalBusinessIncomePerHour());
+    const netIncomePerSecond = (biz.incomePerHour || 0) * (1 - taxRate);
+    const paybackSeconds = remaining > 0 && netIncomePerSecond > 0 ? remaining / netIncomePerSecond : 0;
 
     return {
         capitalInvested,
@@ -327,6 +330,22 @@ function getShopStages(shopTypeId) {
     return MINI_MART_STAGES;
 }
 
+function createActiveBusiness(shopType, overrides = {}) {
+    return {
+        id: overrides.id || `biz_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        isCreated: true,
+        name: overrides.name || shopType.title,
+        shopTypeId: shopType.id,
+        openingCost: shopType.openingCost,
+        stage: shopType.stage,
+        category: shopType.category,
+        earningsAllTime: overrides.earningsAllTime || 0,
+        capitalization: shopType.capitalization,
+        incomePerHour: shopType.incomePerHour,
+        startedDay: gameState.daysElapsed
+    };
+}
+
 function getTotalBusinessIncomePerHour() {
     let total = 0;
     gameState.activeBusinesses.forEach(biz => {
@@ -344,6 +363,10 @@ function getPortfolioValue() {
 
 function getItemMonthlyCost() {
     return getOwnedItems().reduce((total, item) => total + item.monthlyCost, 0);
+}
+
+function getBusinessLiquidationValue() {
+    return gameState.activeBusinesses.reduce((total, biz) => total + Math.round((biz.capitalization || 0) * 0.7), 0);
 }
 
 function getBusinessTotals() {
@@ -365,10 +388,14 @@ function calculatePassiveIncome() {
 }
 
 function calculateBusinessTax(profit) {
+    return Math.round(profit * getBusinessTaxRate(profit));
+}
+
+function getBusinessTaxRate(profit) {
     if (profit <= 0) return 0;
-    if (profit < 5000) return Math.round(profit * 0.05);
-    if (profit < 50000) return Math.round(profit * 0.15);
-    return Math.round(profit * 0.30);
+    if (profit < 5000) return 0.05;
+    if (profit < 50000) return 0.15;
+    return 0.30;
 }
 
 function recalculateDerivedValues() {
@@ -377,13 +404,14 @@ function recalculateDerivedValues() {
     const itemExpenses = getItemMonthlyCost();
     const businessTotals = getBusinessTotals();
 
-    gameState.businessProfit = businessTotals.profit;
-    gameState.businessTax = calculateBusinessTax(gameState.businessProfit);
+    const businessGrossProfit = businessTotals.profit;
+    gameState.businessTax = calculateBusinessTax(businessGrossProfit);
+    gameState.businessProfit = Math.max(0, businessGrossProfit - gameState.businessTax);
 
     gameState.passiveIncome = calculatePassiveIncome();
     gameState.monthlyIncome = Math.round(jobIncome + gameState.passiveIncome - gameState.businessTax);
     gameState.monthlyExpenses = Math.round(itemExpenses + Math.max(0, businessTotals.burn - businessTotals.revenue));
-    gameState.netWorth = Math.round(gameState.cash + getPortfolioValue() - gameState.debt);
+    gameState.netWorth = Math.round(gameState.cash + getPortfolioValue() + getBusinessLiquidationValue() - gameState.debt);
     gameState.monthlyCashflow = gameState.monthlyIncome - gameState.monthlyExpenses;
     gameState.retirementProgress = clamp((gameState.passiveIncome / Math.max(gameState.monthlyExpenses * 1.2, 1)) * 100, 0, 100);
 }
@@ -622,35 +650,23 @@ function buyItem(itemId) {
 }
 
 function startBusiness(businessId) {
-    const business = findById(BUSINESSES, businessId);
-    if (!business) return { ok: false, message: 'Business not found.' };
-    if (gameState.activeBusinesses.some((activeBusiness) => activeBusiness.id === business.id)) {
-        return { ok: false, message: 'Business already active.' };
-    }
-    if (gameState.cash < business.startupCost) {
-        addEvent(`Not enough cash to start ${business.title}.`, 'warning');
-        gameState.needsUIRender = true;
-        render();
-        return { ok: false, message: 'Not enough cash.' };
-    }
-
-    gameState.cash -= business.startupCost;
-    gameState.activeBusinesses.push({ id: business.id, startedDay: gameState.daysElapsed });
-    recalculateDerivedValues();
-    addEvent(`Started business: ${business.title}.`);
-    gameState.needsUIRender = true;
-    render();
-    return { ok: true, message: `Started ${business.title}.` };
+    return { ok: false, message: 'Use Start a business from Management.' };
 }
 
 function openMiniMart() {
-    if (!gameState.miniMart.isCreated) {
-        gameState.activeBusinessPanel = 'business_category';
-        return { ok: true, message: 'Choose a shop category first.' };
+    if (gameState.activeBusinesses.length === 0) {
+        return openStartBusinessList();
     }
 
-    gameState.activeBusinessPanel = 'mini_mart_detail';
-    return { ok: true, message: 'Opened Mini Mart dashboard.' };
+    const firstBusiness = gameState.activeBusinesses.find((biz) => biz.shopTypeId);
+    if (firstBusiness) {
+        return openMiniMartDetail(firstBusiness.id);
+    }
+
+    gameState.activeBusinessPanel = 'home';
+    gameState.needsUIRender = true;
+    render();
+    return { ok: true, message: 'Opened business dashboard.' };
 }
 
 function closeBusinessPanel() {
@@ -770,24 +786,13 @@ function confirmMiniMartBusiness() {
         addEvent(`Merged 3 ${getShopType(shopType.requires).category}s into ${name}!`);
     }
 
-    gameState.miniMart = {
-        isCreated: true,
-        name,
-        shopTypeId: shopType.id,
-        openingCost: shopType.openingCost,
-        stage: shopType.stage,
-        category: shopType.category,
-        earningsAllTime: 0,
-        capitalization: shopType.capitalization,
-        incomePerHour: shopType.incomePerHour
-    };
-
-    if (!gameState.activeBusinesses.some((activeBusiness) => activeBusiness.id === 'mini_mart')) {
-        gameState.activeBusinesses.push({ id: 'mini_mart', startedDay: gameState.daysElapsed });
-    }
+    const newBusiness = createActiveBusiness(shopType, { name });
+    gameState.miniMart = { ...newBusiness };
+    gameState.activeBusinesses.push(newBusiness);
+    gameState.selectedBusinessId = newBusiness.id;
 
     recalculateDerivedValues();
-    gameState.activeBusinessPanel = 'mini_mart_detail';
+    gameState.activeBusinessPanel = 'detail';
     gameState.needsUIRender = true;
     render();
     return { ok: true, message: `Started ${name}.` };
@@ -1082,18 +1087,7 @@ function quickStartBusiness(shopTypeId) {
         addEvent(`Merged 3 ${getShopType(shopType.requires).category}s into a new ${shopType.title}!`);
     }
 
-    const newBusiness = {
-        id: 'biz_' + Date.now(),
-        isCreated: true,
-        name: shopType.title,
-        shopTypeId: shopType.id,
-        openingCost: shopType.openingCost,
-        stage: shopType.stage,
-        category: shopType.category,
-        earningsAllTime: 0,
-        capitalization: shopType.capitalization,
-        incomePerHour: shopType.incomePerHour
-    };
+    const newBusiness = createActiveBusiness(shopType);
 
     gameState.activeBusinesses.push(newBusiness);
     gameState.selectedBusinessId = newBusiness.id;
@@ -1122,10 +1116,11 @@ function renderBusinessFlow() {
     if (elements.miniMartPanel) elements.miniMartPanel.style.display = panel === 'detail' ? 'block' : 'none';
 
     if (panel === 'home') {
+        const validBusinesses = gameState.activeBusinesses.filter((biz) => biz && biz.shopTypeId);
         const incomePerHour = getTotalBusinessIncomePerHour();
-        const companyCount = gameState.activeBusinesses.length;
+        const companyCount = validBusinesses.length;
 
-        const companyCards = gameState.activeBusinesses.length > 0 ? gameState.activeBusinesses.map(biz => {
+        const companyCards = validBusinesses.length > 0 ? validBusinesses.map(biz => {
             let icon = 'shopping-basket';
             let iconBg = '#22c55e';
             if (biz.shopTypeId.includes('taxi')) { icon = 'car-front'; iconBg = '#eab308'; }
@@ -1518,18 +1513,19 @@ function render() {
     if (elements.cashflowLabel) {
         const jobIncomePerSec = hourlyRate;
         const businessGrossPerSec = getTotalBusinessIncomePerHour();
-        const taxPerSec = gameState.businessTax;
-        const totalNetPerSec = jobIncomePerSec + businessGrossPerSec - taxPerSec;
+        const taxPerSec = calculateBusinessTax(businessGrossPerSec);
+        const businessNetPerSec = Math.max(0, businessGrossPerSec - taxPerSec);
+        const totalNetPerSec = jobIncomePerSec + businessNetPerSec;
 
         elements.cashflowLabel.textContent = `+${formatMoney(totalNetPerSec)}/s`;
         if (elements.businessProfit) {
             elements.businessProfit.innerHTML = `
                 <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
                     <span>Business Profit:</span>
-                    <span style="color: var(--brand-primary);">${formatMoney(businessGrossPerSec)}/s</span>
+                    <span style="color: var(--brand-primary);">${formatMoney(businessNetPerSec)}/s</span>
                 </div>
                 <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; font-size: 11px; opacity: 0.7; margin-top: 4px;">
-                    <span>Tax (${Math.round((taxPerSec / (businessGrossPerSec || 1)) * 100)}%):</span>
+                    <span>Gross ${formatMoney(businessGrossPerSec)}/s | Tax (${Math.round(getBusinessTaxRate(businessGrossPerSec) * 100)}%):</span>
                     <span style="color: #ef4444;">-${formatMoney(taxPerSec)}/s</span>
                 </div>
             `;
@@ -1540,7 +1536,7 @@ function render() {
         'earnings': { heroLabel: 'Active Income', heroValue: `${formatMoney(hourlyRate)}/hr` },
         'investing': { heroLabel: 'Portfolio Value', heroValue: formatMoney(getPortfolioValue()) },
         'profile': { heroLabel: 'Available Cash', heroValue: formatMoney(gameState.cash) },
-        'business': { heroLabel: 'Business Profit', heroValue: `${formatMoney(getTotalBusinessIncomePerHour())}/s` },
+        'business': { heroLabel: 'Business Profit', heroValue: `${formatMoney(gameState.businessProfit)}/s` },
         'items': { heroLabel: 'Monthly Bills', heroValue: formatMoney(gameState.monthlyExpenses) }
     };
 
@@ -1557,7 +1553,8 @@ function render() {
         setText(hLabel, info.heroLabel);
         setText(hValue, info.heroValue);
 
-        const totalNetPerSec = hourlyRate + getTotalBusinessIncomePerHour();
+        const businessGrossPerSec = getTotalBusinessIncomePerHour();
+        const totalNetPerSec = hourlyRate + Math.max(0, businessGrossPerSec - calculateBusinessTax(businessGrossPerSec));
         setText(hSubline, `+${formatMoney(totalNetPerSec)}/s`);
     }
 
@@ -1606,17 +1603,20 @@ function gameLoop(currentTime) {
     if (!gameState.isPaused) {
         const currentJob = getCurrentJob();
         const hourlyRate = currentJob ? Math.round(currentJob.salary / 160) : 0;
-        const businessNetPerSec = getTotalBusinessIncomePerHour();
+        const businessGrossPerSec = getTotalBusinessIncomePerHour();
+        const businessTaxRate = getBusinessTaxRate(businessGrossPerSec);
+        const businessNetPerSec = Math.max(0, businessGrossPerSec - calculateBusinessTax(businessGrossPerSec));
         const totalNetPerSec = hourlyRate + businessNetPerSec;
 
         if (totalNetPerSec > 0) {
             gameState.cash += (totalNetPerSec * delta) / 1000;
             gameState.activeBusinesses.forEach((biz) => {
                 if (!biz.earningsAllTime) biz.earningsAllTime = 0;
-                biz.earningsAllTime += ((biz.incomePerHour || 0) * delta) / 1000;
+                biz.earningsAllTime += ((biz.incomePerHour || 0) * (1 - businessTaxRate) * delta) / 1000;
             });
 
-            if (gameState.activeBusinessPanel === 'detail') {
+            if (gameState.activeBusinessPanel === 'detail' && currentTime - lastBusinessDetailRefresh >= 1000) {
+                lastBusinessDetailRefresh = currentTime;
                 gameState.needsUIRender = true;
             }
         }
@@ -1685,12 +1685,13 @@ function setupClicker() {
         gameState.cash += amount;
 
         // Visual feedback
-        createFloatingText(e.clientX, e.clientY, `+$${amount}`);
+        createFloatingText(e.clientX, e.clientY, `+${formatMoney(amount)}`);
 
         if (window.navigator.vibrate) {
             window.navigator.vibrate(10);
         }
 
+        gameState.needsUIRender = true;
         render();
     });
 
