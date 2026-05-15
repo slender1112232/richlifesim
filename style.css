@@ -320,50 +320,6 @@ h3,
     display: none !important;
 }
 
-.notification-container {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    right: 10px;
-    z-index: 1000;
-    pointer-events: none;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.notification {
-    background: rgba(20, 20, 25, 0.9);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(212, 175, 55, 0.3);
-    color: var(--text-primary);
-    padding: 12px 16px;
-    border-radius: 12px;
-    font-size: 13px;
-    font-weight: 600;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-    animation: slideInDown 0.3s ease-out, fadeOut 0.3s ease-in 2.7s forwards;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.notification i {
-    color: var(--accent-gold);
-    width: 16px;
-    height: 16px;
-}
-
-@keyframes slideInDown {
-    from { transform: translateY(-20px); opacity: 0; }
-    to { transform: translateY(0); opacity: 1; }
-}
-
-@keyframes fadeOut {
-    from { opacity: 1; }
-    to { opacity: 0; }
-}
-
 .status-toast {
     position: sticky;
     top: 0;
@@ -1080,6 +1036,15 @@ h3,
 .business-secondary-btn {
     background: rgba(255, 255, 255, 0.05);
     color: #5aa0ff;
+}
+
+.business-primary-btn:disabled,
+.business-secondary-btn:disabled,
+.business-danger-outline:disabled,
+.business-danger-fill:disabled {
+    opacity: 0.3;
+    filter: grayscale(1);
+    cursor: not-allowed;
 }
 
 .business-section-heading {

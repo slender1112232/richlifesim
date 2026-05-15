@@ -317,34 +317,12 @@ function getGameSnapshot() {
     };
 }
 
-function addEvent(message, type = 'info') {
+function addEvent(message) {
     gameState.eventLog.unshift({
         date: `Y${gameState.year} M${gameState.month} D${gameState.day}`,
         message
     });
     gameState.eventLog = gameState.eventLog.slice(0, MAX_LOG_ENTRIES);
-    showNotification(message, type);
-}
-
-function showNotification(message, type) {
-    if (!elements.notificationContainer) return;
-    
-    const el = document.createElement('div');
-    el.className = `notification ${type}`;
-    el.innerHTML = `
-        <i data-lucide="${type === 'warning' ? 'alert-circle' : 'info'}"></i>
-        <span>${escapeHTML(message)}</span>
-    `;
-    
-    elements.notificationContainer.appendChild(el);
-    
-    if (window.lucide) {
-        window.lucide.createIcons();
-    }
-    
-    setTimeout(() => {
-        el.remove();
-    }, 3000);
 }
 function cacheElements() {
     elements.balance = document.getElementById('balance');
@@ -372,7 +350,6 @@ function cacheElements() {
     elements.upgradeTier = document.getElementById('upgrade-tier');
     elements.upgradeCostLabel = document.getElementById('upgrade-cost-label');
     elements.upgradeBtnText = document.getElementById('upgrade-btn-text');
-    elements.notificationContainer = document.getElementById('notification-container');
 }
 
 function updateWarnings() {
@@ -1061,17 +1038,24 @@ function renderMiniMartDetail() {
             </div>
 
             <div class="business-upgrade-section">
-                ${miniMart.stage < 10 ? `
-                    <div class="business-upgrade-card glass-card">
-                        <div class="upgrade-header">
-                            <span>Next: ${MINI_MART_STAGES[miniMart.stage].title}</span>
-                            <strong>+${formatMoney(Math.round(getShopType(miniMart.shopTypeId).incomePerHour * (MINI_MART_STAGES[miniMart.stage].incomeMult - MINI_MART_STAGES[miniMart.stage-1].incomeMult)))}/s</strong>
+                ${miniMart.stage < 10 ? (() => {
+                    const nextStage = MINI_MART_STAGES[miniMart.stage];
+                    const shopType = getShopType(miniMart.shopTypeId);
+                    const upgradeCost = Math.round(shopType.openingCost * nextStage.costMult * 0.4);
+                    const canUpgrade = gameState.cash >= upgradeCost;
+                    
+                    return `
+                        <div class="business-upgrade-card glass-card">
+                            <div class="upgrade-header">
+                                <span>Next: ${nextStage.title}</span>
+                                <strong>+${formatMoney(Math.round(shopType.incomePerHour * (nextStage.incomeMult - MINI_MART_STAGES[miniMart.stage - 1].incomeMult)))}/s</strong>
+                            </div>
+                            <button class="business-primary-btn wide" type="button" data-action="upgradeMiniMart" ${canUpgrade ? '' : 'disabled'}>
+                                Upgrade for ${formatMoney(upgradeCost)}
+                            </button>
                         </div>
-                        <button class="business-primary-btn wide" type="button" data-action="upgradeMiniMart">
-                            Upgrade for ${formatMoney(Math.round(getShopType(miniMart.shopTypeId).openingCost * MINI_MART_STAGES[miniMart.stage].costMult * 0.4))}
-                        </button>
-                    </div>
-                ` : '<div class="max-level-badge">Max Level Reached</div>'}
+                    `;
+                })() : '<div class="max-level-badge">Max Level Reached</div>'}
             </div>
 
             <p class="business-close-note">Closing returns 30% or 100% (Instant) of capitalization.</p>
@@ -1243,6 +1227,9 @@ function setupNavigation() {
             if (window.navigator.vibrate) {
                 window.navigator.vibrate(10);
             }
+            
+            gameState.needsUIRender = true;
+            render();
         });
     });
 }
@@ -1262,6 +1249,7 @@ function setupClicker() {
             window.navigator.vibrate(10);
         }
         
+        gameState.needsUIRender = true;
         render();
     });
 
@@ -1275,6 +1263,7 @@ function setupClicker() {
                 
                 const nextTier = TIER_NAMES[gameState.tapLevel - 1] || "Elite";
                 addEvent(`Clicker upgraded to ${nextTier}!`);
+                gameState.needsUIRender = true;
                 render();
                 
                 if (window.navigator.vibrate) {
@@ -1311,6 +1300,7 @@ function setupComingSoonButtons() {
             }, 100);
 
             addEvent(button.dataset.comingSoon);
+            gameState.needsUIRender = true;
             render();
 
             if (window.navigator.vibrate) {
